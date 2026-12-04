@@ -1,11 +1,11 @@
 {
   "name": "AI Ads & Screening Hub",
   "short_name": "AI Ads Hub",
-  "description": "ระบบสร้างแอดด้วย AI ตรวจคำต้องห้าม แชทคัดกรอง และคำนวณกำไร Shopee/Lazada",
+  "description": "สร้างโพสต์ฟรี/ยิงแอด แนะนำกลุ่ม Facebook + แฮชแท็ก AI คัดกรอง และคำนวณกำไร Shopee/Lazada",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
+  "background_color": "#0b1120",
   "theme_color": "#4f46e5",
   "orientation": "portrait-primary",
   "icons": [

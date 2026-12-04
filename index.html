@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,10 +12,12 @@
   <link rel="apple-touch-icon" href="icon.png" />
   <style>
     :root {
-      --bg: #0f172a;
-      --bg-card: #1e293b;
+      --bg: #0b1120;
+      --bg-card: rgba(30, 41, 59, 0.82);
+      --bg-card-solid: #1e293b;
       --bg-input: #0f172a;
-      --border: #334155;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(99, 102, 241, 0.45);
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #6366f1;
@@ -24,113 +26,185 @@
       --success: #10b981;
       --warning: #f59e0b;
       --danger: #ef4444;
-      --radius: 14px;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans Thai", "Sarabun", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.18), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.12), transparent 32%),
+        var(--bg);
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
-      padding-bottom: 40px;
+      padding-bottom: 92px;
     }
+
+    /* Header */
     header {
-      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
+      padding: 12px 18px;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--primary);
+      width: 38px; height: 38px; border-radius: 11px;
+      border: 1px solid var(--border-strong); flex-shrink: 0;
     }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; }
-    .brand p { font-size: 0.78rem; color: var(--text-muted); }
+    .brand-text { min-width: 0; }
+    .brand h1 {
+      font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand p {
+      font-size: 0.74rem; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 18px 16px;
+      padding: 16px 14px;
     }
-    .tabs {
+
+    /* Desktop Top Tabs */
+    .desktop-tabs {
       display: flex;
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
       margin-bottom: 18px;
-      scrollbar-width: none;
+      flex-wrap: wrap;
     }
-    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: var(--bg-card);
       color: var(--text-muted);
       border: 1px solid var(--border);
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       transition: all 0.2s;
+      font-family: inherit;
     }
+    .tab-btn:hover { border-color: var(--primary); color: #fff; }
     .tab-btn.active {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 80;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .m-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      position: relative;
+    }
+    .m-nav-btn svg { width: 21px; height: 21px; }
+    .m-nav-btn.active {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.18);
+    }
+    .m-nav-btn.active svg { color: #818cf8; }
+    .m-badge {
+      position: absolute;
+      top: 2px; right: 16%;
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+      font-size: 0.62rem;
+      min-width: 16px; height: 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
     }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
+    @media (max-width: 768px) {
+      .desktop-tabs { display: none; }
+      .mobile-nav { display: grid; }
+      .container { padding: 12px 12px; }
+      header { padding: 10px 14px; }
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-    }
-    @media (max-width: 820px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--bg-card);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
+      box-shadow: var(--shadow);
     }
+    @media (max-width: 600px) { .card { padding: 15px; } }
     .card h2 {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .card h3 { font-size: 0.95rem; margin-bottom: 8px; color: var(--accent); }
+    .card h3 { font-size: 0.92rem; margin-bottom: 8px; color: var(--accent); }
+
+    /* Form elements */
     label {
       display: block;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      margin-top: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      margin-top: 13px;
     }
     label:first-of-type { margin-top: 0; }
     input[type="text"], input[type="number"], select, textarea {
@@ -138,72 +212,134 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.94rem;
       font-family: inherit;
+      min-height: 44px;
+      transition: border-color 0.15s;
     }
-    textarea { min-height: 92px; resize: vertical; }
+    textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
     }
+
+    /* Segmented Toggle (Free vs Paid) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-input);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .mode-opt {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mode-opt.active-free {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .mode-opt.active-paid {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
+      padding: 11px 16px;
+      border-radius: 12px;
       border: none;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
       font-family: inherit;
+      min-height: 42px;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: #334155; color: #fff; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: #334155; color: #f8fafc; }
     .btn-secondary:hover { background: #475569; }
-    .btn-success { background: var(--success); color: #052e16; }
+    .btn-success { background: var(--success); color: #022c22; }
+    .btn-outline {
+      background: transparent;
+      border: 1px dashed var(--primary);
+      color: #a5b4fc;
+    }
+    .btn-outline:hover { background: rgba(99, 102, 241, 0.14); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 9px; min-height: 34px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn-full { width: 100%; }
 
-    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .select-with-add {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .select-with-add select { flex: 1; }
+
+    /* Pills */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
     .pill {
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       font-size: 0.82rem;
+      font-weight: 500;
       cursor: pointer;
       color: var(--text-muted);
       user-select: none;
+      transition: all 0.15s;
     }
     .pill.active {
-      background: rgba(99, 102, 241, 0.2);
+      background: rgba(99, 102, 241, 0.22);
       border-color: var(--primary);
       color: #fff;
     }
 
+    /* Alerts & Boxes */
     .alert {
       padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
       margin-top: 12px;
       border: 1px solid transparent;
     }
-    .alert-warning { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
-    .alert-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #fecaca; }
-    .alert-success { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; }
-    .alert-info { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.4); color: #bae6fd; }
+    .alert-warning { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.38); color: #fde68a; }
+    .alert-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.38); color: #fecaca; }
+    .alert-success { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.38); color: #a7f3d0; }
+    .alert-info { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.38); color: #bae6fd; }
 
     .ad-box {
-      background: var(--bg-input);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
     }
@@ -211,12 +347,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 600;
@@ -225,28 +362,92 @@
     .badge-green { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
     .badge-yellow { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .badge-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .badge-sky { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .ad-text {
       white-space: pre-wrap;
       font-size: 0.88rem;
       color: #e2e8f0;
+      line-height: 1.55;
+    }
+
+    /* Placement & Hashtag Chips */
+    .fb-group-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      font-size: 0.84rem;
+    }
+    .fb-group-item a {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .fb-group-item a:hover { background: rgba(56, 189, 248, 0.25); }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag-chip {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tag-chip:hover { background: rgba(99, 102, 241, 0.32); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     }
 
     /* Chat UI */
     .chat-box {
-      height: 360px;
+      height: 340px;
       overflow-y: auto;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .msg {
-      max-width: 85%;
+      max-width: 86%;
       padding: 10px 13px;
-      border-radius: 12px;
+      border-radius: 14px;
       font-size: 0.88rem;
       line-height: 1.45;
     }
@@ -255,29 +456,23 @@
       background: #1e293b;
       border: 1px solid var(--border);
       color: #f1f5f9;
+      border-bottom-left-radius: 4px;
     }
     .msg-user {
       align-self: flex-end;
-      background: var(--primary);
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
       color: #fff;
+      border-bottom-right-radius: 4px;
     }
-    .quick-replies {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .chat-input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .quick-replies { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
     .summary-item {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
+      gap: 10px;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .summary-item:last-child { border-bottom: none; }
 
@@ -285,53 +480,38 @@
     .kpi-card {
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
     }
     .kpi-label { font-size: 0.78rem; color: var(--text-muted); }
-    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .kpi-val { font-size: 1.42rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
 
-    /* Range slider */
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-      margin-top: 6px;
-    }
-    .range-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-    }
+    /* Sliders */
+    input[type="range"] { width: 100%; accent-color: var(--primary); margin-top: 6px; height: 24px; }
+    .range-header { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
     .range-header label { margin: 0; }
     .range-val { font-weight: 700; color: var(--accent); font-size: 0.92rem; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      margin-top: 10px;
-    }
-    th, td {
-      text-align: left;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--text-muted); font-weight: 600; }
+
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
       background: #10b981;
-      color: #052e16;
-      padding: 10px 16px;
-      border-radius: 10px;
+      color: #022c22;
+      padding: 10px 18px;
+      border-radius: 999px;
       font-weight: 700;
-      font-size: 0.88rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       display: none;
       z-index: 999;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -339,67 +519,82 @@
   <header>
     <div class="brand">
       <img src="icon.png" alt="Logo" />
-      <div>
+      <div class="brand-text">
         <h1>AI Ads & Screening Hub</h1>
-        <p>สร้างแอด 3 แพลตฟอร์ม • ตรวจคำต้องห้าม • AI คัดกรอง • คำนวณกำไร Shopee/Lazada</p>
+        <p>โพสต์ฟรี / ยิงแอด • แนะนำกลุ่ม FB & แท็ก • คัดกรอง • คำนวณกำไร</p>
       </div>
     </div>
-    <button id="installBtn" class="btn btn-primary btn-sm" style="display:none;">+ ติดตั้งแอปลงเครื่อง</button>
+    <button id="installBtn" class="btn btn-primary btn-sm" style="display:none;">+ ติดตั้งแอป</button>
   </header>
 
   <div class="container">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('ads', this)">1. สร้างแอด + ตรวจคำต้องห้าม</button>
-      <button class="tab-btn" onclick="switchTab('chat', this)">2. AI แชทคัดกรอง</button>
-      <button class="tab-btn" onclick="switchTab('drafts', this)">3. แบบร่างแคมเปญ (<span id="draftCount">0</span>)</button>
-      <button class="tab-btn" onclick="switchTab('calc', this)">4. คำนวณกำไร Shopee/Lazada</button>
+    <!-- Desktop Tabs -->
+    <div class="desktop-tabs">
+      <button class="tab-btn active" data-tab="ads" onclick="switchTab('ads')">1. สร้างโพสต์ / ยิงแอด + แท็ก</button>
+      <button class="tab-btn" data-tab="chat" onclick="switchTab('chat')">2. AI แชทคัดกรอง</button>
+      <button class="tab-btn" data-tab="drafts" onclick="switchTab('drafts')">3. แบบร่าง (<span class="draftCountVal">0</span>)</button>
+      <button class="tab-btn" data-tab="calc" onclick="switchTab('calc')">4. คำนวณกำไร Shopee/Lazada</button>
     </div>
 
-    <!-- TAB 1: AD CREATOR & POLICY GUARD -->
+    <!-- TAB 1: AD / POST CREATOR + GROUP & TAG RECOMMENDER -->
     <div id="tab-ads" class="tab-panel active">
       <div class="grid-2">
         <div class="card">
           <h2>
-            <span>ตั้งค่าแคมเปญ & ข้อมูลดิบ</span>
-            <button class="btn btn-secondary btn-sm" onclick="loadSample()">ใส่ตัวอย่างทดสอบ</button>
+            <span>ตั้งค่าโพสต์ / แคมเปญ</span>
+            <button class="btn btn-secondary btn-sm" onclick="loadCurrentPreset()">ใส่ตัวอย่างอัตโนมัติ</button>
           </h2>
 
-          <label>1. เลือกประเภทธุรกิจ</label>
-          <select id="bizType" onchange="onBizChange()">
-            <option value="job">รับสมัครงาน (เช่น พนักงานรับรถ)</option>
-            <option value="herb">ขายสมุนไพร (อภัยภูเบศร)</option>
-            <option value="car">ขายรถ (รถมือสอง / รถสะสม)</option>
-          </select>
-
-          <label>2. เลือกแพลตฟอร์มที่จะยิงแอด</label>
-          <div class="pill-group" id="platformPills">
-            <div class="pill active" data-val="Facebook/IG" onclick="togglePill(this)">Facebook / IG (Meta)</div>
-            <div class="pill active" data-val="TikTok" onclick="togglePill(this)">TikTok Ads</div>
-            <div class="pill active" data-val="Google Ads" onclick="togglePill(this)">Google Search Ads</div>
+          <label>1. เลือกรูปแบบการลงประกาศ</label>
+          <div class="mode-switch">
+            <button type="button" id="btnModeFree" class="mode-opt active-free" onclick="setPostMode('free')">
+              📢 โพสต์ฟรี (ไม่เสียเงิน)
+            </button>
+            <button type="button" id="btnModePaid" class="mode-opt" onclick="setPostMode('paid')">
+              💰 ยิงแอด (เสียเงิน)
+            </button>
           </div>
 
-          <label>3. ชื่อสินค้า / รุ่นรถ / ตำแหน่งงาน</label>
-          <input type="text" id="adTitle" placeholder="เช่น รับสมัครพนักงานรับรถ (ขับเกียร์ธรรมดาได้)" />
+          <label>2. เลือกอาชีพที่จะรับสมัคร / ประเภทธุรกิจ</label>
+          <div class="select-with-add">
+            <select id="bizType" onchange="onBizChange()"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAddJobModal()" style="white-space:nowrap;">+ เพิ่มอาชีพ</button>
+          </div>
+          <div id="customJobActions" style="margin-top:6px; display:none; justify-content:flex-end;">
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedCustomJob()">ลบอาชีพที่เพิ่มเองนี้</button>
+          </div>
 
-          <label>4. รายละเอียดสำคัญ (จุดเด่น, ราคา/เงินเดือน, พื้นที่, เงื่อนไข)</label>
-          <textarea id="adDetails" placeholder="พิมพ์โน้ตสั้นๆ เช่น โซนเกษตร-นวมินทร์ เงินเดือน 15,000+ มีใบขับขี่รถยนต์ ขับเกียร์ธรรมดาได้ เริ่มงานได้ทันที"></textarea>
+          <label>3. เลือกช่องทางที่จะลง</label>
+          <div class="pill-group" id="platformPills">
+            <div class="pill active" data-val="Facebook กลุ่ม/เพจ" onclick="togglePill(this)">Facebook (กลุ่ม/เพจ)</div>
+            <div class="pill active" data-val="TikTok" onclick="togglePill(this)">TikTok</div>
+            <div class="pill" data-val="LINE OpenChat" onclick="togglePill(this)">LINE OpenChat</div>
+            <div class="pill" data-val="Google Ads" onclick="togglePill(this)">Google Search</div>
+          </div>
 
-          <label>5. งบโฆษณาต่อวัน (บาท)</label>
-          <input type="number" id="adBudget" value="500" min="100" step="50" />
+          <label>4. หัวข้อ / ตำแหน่งงาน / ชื่อสินค้า</label>
+          <input type="text" id="adTitle" placeholder="เช่น รับสมัครพนักงานขายประจำร้านสมุนไพรอภัยภูเบศร" />
+
+          <label>5. รายละเอียดสำคัญ (พื้นที่/สาขา, เงินเดือน/ราคา, คุณสมบัติ, ช่องทางติดต่อ)</label>
+          <textarea id="adDetails" placeholder="พิมพ์โน้ตสั้นๆ เช่น สาขา The Walk เกษตร-นวมินทร์ เงินเดือน + ค่าคอม ใจรักงานบริการ เริ่มงานได้ทันที"></textarea>
+
+          <div id="budgetWrapper" style="display:none;">
+            <label>6. งบยิงแอดต่อวัน (บาท)</label>
+            <input type="number" id="adBudget" value="500" min="100" step="50" />
+          </div>
 
           <div class="btn-row">
-            <button class="btn btn-primary" onclick="generateAds()">สร้างแอด + ตรวจคำต้องห้ามด้วย AI</button>
-            <button class="btn btn-secondary" onclick="clearAdForm()">ล้างข้อมูล</button>
+            <button class="btn btn-primary btn-full" onclick="generateAds()">✨ สร้างแคปชัน + แนะนำกลุ่ม FB & แท็ก</button>
           </div>
 
           <div id="policyBox"></div>
         </div>
 
         <div class="card">
-          <h2>ผลลัพธ์จาก AI (3 มุมมอง + คีย์เวิร์ด)</h2>
+          <h2>ผลลัพธ์ AI + ช่องทางโพสต์ & แท็กแนะนำ</h2>
           <div id="adResults">
             <div class="alert alert-info">
-              กดปุ่ม <strong>"ใส่ตัวอย่างทดสอบ"</strong> ด้านซ้าย แล้วกด <strong>"สร้างแอด + ตรวจคำต้องห้ามด้วย AI"</strong> เพื่อดูตัวอย่างการทำงานจริง
+              เลือก <strong>โพสต์ฟรี</strong> หรือ <strong>ยิงแอด</strong> จากนั้นเลือกอาชีพ (หรือกด <strong>+ เพิ่มอาชีพ</strong>) แล้วกด <strong>"ใส่ตัวอย่างอัตโนมัติ"</strong> → <strong>"สร้างแคปชัน"</strong> ได้เลยครับ
             </div>
           </div>
         </div>
@@ -415,15 +610,10 @@
             <button class="btn btn-secondary btn-sm" onclick="resetChat()">เริ่มคุยใหม่</button>
           </h2>
 
-          <label>เลือกโหมดคัดกรอง</label>
-          <select id="chatMode" onchange="resetChat()">
-            <option value="job">คัดกรองผู้สมัครงาน: พนักงานรับรถ</option>
-            <option value="car">คัดกรองลูกค้า: สนใจซื้อรถ</option>
-            <option value="herb">คัดกรองลูกค้า: สั่งซื้อสมุนไพร</option>
-          </select>
+          <label>เลือกตำแหน่งงาน / โหมดคัดกรอง (ซิงก์กับอาชีพที่คุณเพิ่ม)</label>
+          <select id="chatMode" onchange="resetChat()"></select>
 
           <div class="chat-box" id="chatBox" style="margin-top:12px;"></div>
-
           <div class="quick-replies" id="quickReplies"></div>
 
           <div class="chat-input-row">
@@ -445,7 +635,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>ประเภท</th>
+                  <th>ตำแหน่ง/ประเภท</th>
                   <th>ข้อมูลสรุป</th>
                   <th>สถานะ</th>
                 </tr>
@@ -459,27 +649,27 @@
 
     <!-- TAB 3: CAMPAIGN DRAFTS -->
     <div id="tab-drafts" class="tab-panel">
-      <div class="grid-3" style="margin-bottom:16px;">
+      <div class="grid-3" style="margin-bottom:14px;">
         <div class="kpi-card">
-          <div class="kpi-label">แบบร่างแคมเปญทั้งหมด</div>
+          <div class="kpi-label">แบบร่างทั้งหมด</div>
           <div class="kpi-val" id="kpiDrafts">0</div>
-          <div class="kpi-sub">พร้อมส่งขึ้นระบบโฆษณา</div>
+          <div class="kpi-sub">บันทึกไว้ในเครื่อง</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">ผ่าน Policy Check แล้ว</div>
-          <div class="kpi-val" style="color:var(--success)" id="kpiPassed">0</div>
-          <div class="kpi-sub">ปลอดภัยจากคำต้องห้าม</div>
+          <div class="kpi-label">โพสต์ฟรี / ยิงแอด</div>
+          <div class="kpi-val" style="color:var(--success)" id="kpiSplit">0 / 0</div>
+          <div class="kpi-sub">แยกตามรูปแบบ</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">งบโฆษณารวมต่อวัน</div>
+          <div class="kpi-label">งบยิงแอดรวม/วัน</div>
           <div class="kpi-val" style="color:var(--accent)" id="kpiBudget">0 ฿</div>
-          <div class="kpi-sub">คำนวณจากแบบร่างทั้งหมด</div>
+          <div class="kpi-sub">เฉพาะแคมเปญเสียเงิน</div>
         </div>
       </div>
 
       <div class="card">
         <h2>
-          <span>รายการแบบร่างแคมเปญ (บันทึกในเครื่องอัตโนมัติ)</span>
+          <span>รายการแบบร่าง (โพสต์ฟรี & ยิงแอด)</span>
           <button class="btn btn-danger btn-sm" onclick="clearAllDrafts()">ล้างทั้งหมด</button>
         </h2>
         <div id="draftsList"></div>
@@ -491,8 +681,8 @@
       <div class="grid-2">
         <div class="card">
           <h2>คำนวณกำไร Shopee / Lazada (อัปเดต ส.ค. 2569)</h2>
-          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
-            ปรับราคาขาย ต้นทุน และโปรแกรมเสริม เพื่อดูว่ากำไร 30% จะเหลือสุทธิจริงกี่บาท
+          <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:10px;">
+            ปรับราคาขาย ต้นทุน และโปรแกรมเสริม เพื่อเช็กกำไรสุทธิจริงจากมาร์จิ้น 30%
           </p>
 
           <label>แพลตฟอร์ม</label>
@@ -542,7 +732,7 @@
               <div class="kpi-sub" id="resNetPct">0% ของราคาขาย</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">ราคาขายที่ต้องตั้ง (ถ้าจะให้เหลือ 30% เท่าเดิม)</div>
+              <div class="kpi-label">ราคาขายที่ต้องตั้ง (ให้เหลือ 30% เท่าเดิม)</div>
               <div class="kpi-val" style="color:var(--accent)" id="resTargetPrice">0 ฿</div>
               <div class="kpi-sub" id="resMarkupPct">บวกเพิ่ม +0%</div>
             </div>
@@ -555,10 +745,59 @@
     </div>
   </div>
 
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav">
+    <button class="m-nav-btn active" data-tab="ads" onclick="switchTab('ads')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+      <span>สร้างโพสต์</span>
+    </button>
+    <button class="m-nav-btn" data-tab="chat" onclick="switchTab('chat')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      <span>AI คัดกรอง</span>
+    </button>
+    <button class="m-nav-btn" data-tab="drafts" onclick="switchTab('drafts')">
+      <span class="m-badge draftCountVal">0</span>
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>แบบร่าง</span>
+    </button>
+    <button class="m-nav-btn" data-tab="calc" onclick="switchTab('calc')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 14h.01M12 11h.01M15 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      <span>คำนวณกำไร</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Add New Occupation -->
+  <div class="modal-backdrop" id="addJobModal">
+    <div class="modal-card">
+      <h2 style="margin-bottom:10px;">
+        <span>+ เพิ่มอาชีพ / ตำแหน่งใหม่</span>
+        <button class="btn btn-secondary btn-sm" onclick="closeAddJobModal()">ปิด</button>
+      </h2>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+        เพิ่มตำแหน่งงานใหม่ได้ไม่จำกัด ระบบจะสร้างกลุ่ม Facebook แนะนำ แฮชแท็ก และชุดแชทคัดกรองให้อัตโนมัติ
+      </p>
+      <label>ชื่อตำแหน่งงาน / อาชีพ *</label>
+      <input type="text" id="newJobName" placeholder="เช่น พนักงานต้อนรับโรงแรม, พนักงานคลินิกความงาม, ช่างซ่อมรถ" />
+
+      <label>โซนพื้นที่ / สาขา</label>
+      <input type="text" id="newJobArea" placeholder="เช่น เกษตร-นวมินทร์, ลาดพร้าว, อรัญประเทศ" />
+
+      <label>เงินเดือน / จุดเด่นเบื้องต้น</label>
+      <textarea id="newJobDetails" placeholder="เช่น เงินเดือน 15,000+ คอมมิชชั่น หยุดสัปดาห์ละ 1 วัน ไม่จำเป็นต้องมีประสบการณ์ มีสอนงานให้"></textarea>
+
+      <label>คำถามคัดกรองพิเศษสำหรับอาชีพนี้ (ไม่บังคับ)</label>
+      <input type="text" id="newJobQ" placeholder="เช่น เคยมีประสบการณ์งานด้านนี้มาก่อนไหมครับ?" />
+
+      <div class="btn-row">
+        <button class="btn btn-primary btn-full" onclick="saveNewJob()">บันทึกอาชีพใหม่</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">บันทึกเรียบร้อย</div>
 
   <script>
-    // PWA Service Worker & Install Prompt
+    // PWA Service Worker & Install
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -582,34 +821,283 @@
       setTimeout(() => t.style.display = 'none', 2400);
     }
 
-    function switchTab(name, btn) {
+    function switchTab(name) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn, .m-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+      });
       document.getElementById('tab-' + name).classList.add('active');
-      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (name === 'drafts') renderDrafts();
       if (name === 'calc') calcProfit();
     }
 
-    function togglePill(el) {
-      el.classList.toggle('active');
-    }
-
+    function togglePill(el) { el.classList.toggle('active'); }
     function getSelectedPlatforms() {
       return Array.from(document.querySelectorAll('#platformPills .pill.active')).map(el => el.dataset.val);
     }
 
-    // Policy Guard rules
+    // Post Mode: 'free' or 'paid'
+    let postMode = 'free';
+    function setPostMode(mode) {
+      postMode = mode;
+      const btnFree = document.getElementById('btnModeFree');
+      const btnPaid = document.getElementById('btnModePaid');
+      const budgetWrap = document.getElementById('budgetWrapper');
+      if (mode === 'free') {
+        btnFree.className = 'mode-opt active-free';
+        btnPaid.className = 'mode-opt';
+        budgetWrap.style.display = 'none';
+      } else {
+        btnFree.className = 'mode-opt';
+        btnPaid.className = 'mode-opt active-paid';
+        budgetWrap.style.display = 'block';
+      }
+    }
+
+    // Default Built-in Presets (including Herb Salesperson & Car Polisher!)
+    const BUILTIN_PRESETS = [
+      {
+        id: 'job_herb_sales',
+        category: 'job',
+        label: 'รับสมัคร: พนักงานขายร้านสมุนไพร (อภัยภูเบศร)',
+        title: 'รับสมัครพนักงานขายประจำร้านสมุนไพรอภัยภูเบศร (ด่วน!)',
+        area: 'The Walk เกษตร-นวมินทร์ (ชั้นใต้ดิน)',
+        details: 'ประจำร้านสมุนไพรอภัยภูเบศร สาขา The Walk เกษตร-นวมินทร์ หน้าที่ดูแลหน้าร้าน แนะนำสินค้าสมุนไพรและเวชสำอาง คิดเงินและเช็กสต็อก มีเงินเดือนประจำ + ค่าคอมมิชชั่น รักงานบริการ ยิ้มแย้ม ตรงต่อเวลา มีสอนงานให้ เริ่มงานได้ทันที',
+        fbGroups: [
+          'หางาน เกษตร-นวมินทร์ ลาดพร้าว รามอินทรา',
+          'หางานพนักงานขาย PC ประจำห้าง กรุงเทพ',
+          'หางานร้านขายยา เวชสำอาง สุขภาพ ความงาม',
+          'หางานทำ กรุงเทพและปริมณฑล (ลงฟรี)'
+        ],
+        otherChannels: ['LINE OpenChat: หางานโซนลาดพร้าว-เกษตรนวมินทร์', 'JobThai / JobBKK (หมวดงานขาย/หน้าร้าน)', 'Facebook Marketplace & เพจร้าน'],
+        hashtags: ['#หางานเกษตรนวมินทร์', '#หางานลาดพร้าว', '#รับสมัครพนักงานขาย', '#หางานประจำห้าง', '#TheWalkเกษตรนวมินทร์', '#ร้านสมุนไพรอภัยภูเบศร', '#หางานกรุงเทพ', '#รับสมัครงานด่วน'],
+        chatSteps: [
+          { key: 'ประสบการณ์ขาย', q: 'สวัสดีครับ! ขอบคุณที่สนใจตำแหน่งพนักงานขายร้านสมุนไพรอภัยภูเบศร (The Walk เกษตร-นวมินทร์) ข้อที่ 1: เคยมีประสบการณ์ขายของหน้าร้านหรือแนะนำสินค้ามาก่อนไหมครับ?', quick: ['เคยขายหน้าร้านครับ/ค่ะ', 'ไม่เคยแต่พร้อมเรียนรู้'] },
+          { key: 'การเดินทาง', q: 'ข้อที่ 2: พักอยู่แถวไหนครับ สะดวกเดินทางมาทำงานที่ The Walk เกษตร-นวมินทร์ ไหมครับ?', quick: ['อยู่ลาดพร้าว/นวมินทร์ สะดวกมาก', 'อยู่รามอินทรา สะดวกครับ/ค่ะ'] },
+          { key: 'เวลาทำงาน', q: 'ข้อที่ 3: สามารถทำงานตามเวลาห้าง และทำงานวันเสาร์-อาทิตย์ (มีวันหยุดประจำสัปดาห์) ได้ไหมครับ?', quick: ['ทำได้ครับ/ค่ะ ไม่มีปัญหา', 'ขอหยุดเสาร์-อาทิตย์'] },
+          { key: 'เริ่มงาน/เบอร์โทร', q: 'ข้อสุดท้าย: สะดวกเริ่มงานเมื่อไหร่ และขอชื่อเล่น + เบอร์โทรติดต่อกลับด้วยครับ', quick: ['เริ่มงานได้ทันที ชื่อเมย์ 081-234-5678', 'เริ่มสัปดาห์หน้า ชื่อฟ้า 089-555-6666'] }
+        ]
+      },
+      {
+        id: 'job_car_polisher',
+        category: 'job',
+        label: 'รับสมัคร: พนักงานขัดสี / เคลือบแก้วรถยนต์',
+        title: 'รับสมัครช่างขัดสีรถยนต์ / พนักงานเคลือบแก้ว-กราฟีน (รายได้ดี)',
+        area: 'กรุงเทพฯ (โซนเกษตร-นวมินทร์ / เลียบด่วน)',
+        details: 'รับสมัครช่างขัดสีรถ ลบรอย เตรียมผิว เคลือบแก้ว/กราฟีน มีประสบการณ์ใช้เครื่องขัด DA/Rotary จะพิจารณาเป็นพิเศษ (หรือไม่มีประสบการณ์แต่รักรถ ขยัน พร้อมสอนงานให้) เงินเดือน + ค่าคอมตามคัน + ทิป มีที่พัก/สวัสดิการคุยได้',
+        fbGroups: [
+          'หางานคาร์แคร์ ล้างรถ ขัดสี เคลือบแก้ว',
+          'ชมรมช่างขัดสีรถยนต์ ดีเทลลิ่ง ประเทศไทย',
+          'หางานช่างรถยนต์ อู่ซ่อมรถ คาร์แคร์ กรุงเทพ',
+          'หางาน เลียบด่วนรามอินทรา เกษตร-นวมินทร์ ลาดพร้าว'
+        ],
+        otherChannels: ['กลุ่ม Facebook ช่างคาร์แคร์/คาร์ดีเทลลิ่ง (ได้คนตรงสายมากที่สุด)', 'TikTok ลงคลิปบรรยากาศขัดสีรถแล้วติดแฮชแท็กหางาน', 'LINE OpenChat กลุ่มช่างคาร์แคร์'],
+        hashtags: ['#หางานคาร์แคร์', '#รับสมัครช่างขัดสี', '#งานเคลือบแก้ว', '#ช่างขัดสีรถยนต์', '#DetailingThailand', '#หางานเลียบด่วนรามอินทรา', '#หางานเกษตรนวมินทร์', '#รับสมัครพนักงานล้างรถ'],
+        chatSteps: [
+          { key: 'ประสบการณ์ขัดสี', q: 'สวัสดีครับ! สนใจตำแหน่งช่างขัดสี/เคลือบแก้วรถยนต์ ขอสอบถาม 4 ข้อนะครับ ข้อที่ 1: เคยขัดสีรถด้วยเครื่อง DA/Rotary หรือเคลือบแก้วมาก่อนไหมครับ?', quick: ['เคยขัดสี/เคลือบแก้วมาก่อนครับ', 'เคยล้างรถ แต่อยากหัดขัดสี', 'ยังไม่มีประสบการณ์แต่พร้อมเรียน'] },
+          { key: 'ขับรถได้ไหม', q: 'ข้อที่ 2: มีใบขับขี่รถยนต์ และสามารถขับรถลูกค้าเข้า-ออกช่องจอด (รวมถึงรถยุโรป) ได้ไหมครับ?', quick: ['มีใบขับขี่ ขับรถเข้าซองได้ครับ', 'ยังไม่มีใบขับขี่ครับ'] },
+          { key: 'ที่พัก/เดินทาง', q: 'ข้อที่ 3: ตอนนี้พักอยู่แถวไหนครับ สะดวกเดินทางมาโซนเกษตร-นวมินทร์/เลียบด่วนไหม?', quick: ['อยู่ลาดพร้าว/รามอินทรา สะดวกครับ', 'อยากทราบว่ามีที่พักให้ไหม'] },
+          { key: 'เริ่มงาน/เบอร์โทร', q: 'ข้อสุดท้าย: สะดวกเข้ามาเทสต์งาน/เริ่มงานเมื่อไหร่ ขอชื่อและเบอร์โทรติดต่อกลับครับ', quick: ['สะดวกพรุ่งนี้ ชื่อบอย 082-111-2222', 'เริ่มได้ทันที ชื่อต้น 086-777-8888'] }
+        ]
+      },
+      {
+        id: 'job_valet',
+        category: 'job',
+        label: 'รับสมัคร: พนักงานรับรถ (Valet / ขับส่งรถ)',
+        title: 'รับสมัครพนักงานรับรถ / ขับส่งรถ (ขับเกียร์ธรรมดาได้)',
+        area: 'เกษตร-นวมินทร์ / ลาดพร้าว',
+        details: 'โซนเกษตร-นวมินทร์ / ลาดพร้าว เงินเดือน 15,000 - 18,000 บาท + ทิป มีใบขับขี่รถยนต์ ขับเกียร์ธรรมดาและรถยุโรปได้ รักษาความสะอาด ตรงต่อเวลา เริ่มงานได้ทันที',
+        fbGroups: [
+          'หางานคนขับรถ พนักงานขับรถ กรุงเทพ',
+          'หางานขับรถผู้บริหาร Valet ขับส่งรถ',
+          'หางาน เกษตร-นวมินทร์ ลาดพร้าว รามอินทรา'
+        ],
+        otherChannels: ['Facebook กลุ่มคนขับรถ (โพสต์ฟรีได้คนเร็ว)', 'Google Search Ads (คำค้น: หางานขับรถ กรุงเทพ)'],
+        hashtags: ['#หางานขับรถ', '#รับสมัครพนักงานรับรถ', '#หางานคนขับรถกรุงเทพ', '#ขับเกียร์ธรรมดาได้', '#หางานลาดพร้าว', '#หางานเกษตรนวมินทร์'],
+        chatSteps: [
+          { key: 'ใบขับขี่', q: 'สวัสดีครับ! ตำแหน่งพนักงานรับรถ ข้อที่ 1: คุณมีใบขับขี่รถยนต์ที่ยังไม่หมดอายุไหมครับ?', quick: ['มีใบขับขี่ครับ', 'ยังไม่มีครับ'] },
+          { key: 'เกียร์ธรรมดา', q: 'ข้อที่ 2: ขับรถเกียร์ธรรมดา (กระปุก) และรถยุโรปได้ไหมครับ?', quick: ['ขับเกียร์ธรรมดาได้ครับ', 'ขับได้แต่ออโต้'] },
+          { key: 'ที่พัก', q: 'ข้อที่ 3: พักอยู่โซนไหน สะดวกมาแถวเกษตร-นวมินทร์ไหมครับ?', quick: ['อยู่ลาดพร้าว สะดวกครับ', 'อยู่รามอินทรา สะดวกครับ'] },
+          { key: 'เริ่มงาน/เบอร์โทร', q: 'ข้อสุดท้าย: เริ่มงานได้เมื่อไหร่ ขอชื่อและเบอร์โทรติดต่อกลับครับ', quick: ['เริ่มได้ทันที โทร 081-234-5678', 'ต้นเดือนหน้า โทร 089-999-8888'] }
+        ]
+      },
+      {
+        id: 'biz_herb',
+        category: 'herb',
+        label: 'ขายสินค้า: สมุนไพรอภัยภูเบศร',
+        title: 'เซตแชมพู+ครีมนวด อัญชัน อภัยภูเบศร ของแท้ 100%',
+        area: 'The Walk เกษตร-นวมินทร์ / ส่งทั่วไทย',
+        details: 'ของแท้จากร้านสมุนไพรอภัยภูเบศร สาขา The Walk เกษตร-นวมินทร์ ชั้นใต้ดิน ติดลานจอดรถ ช่วยดูแลเส้นผมและหนังศีรษะ จัดเซตคู่สุดคุ้ม พร้อมส่งด่วนทั่วไทย',
+        fbGroups: [
+          'กลุ่มคนรักสมุนไพรไทย อภัยภูเบศร',
+          'ตลาดนัดออนไลน์ เกษตร-นวมินทร์ ลาดพร้าว',
+          'กลุ่มรีวิวของดี ของใช้ในบ้าน สุขภาพความงาม'
+        ],
+        otherChannels: ['Facebook Page + LINE OA (ดึงซื้อซ้ำไม่เสียค่า GP 20%)', 'TikTok Shop / คลิปรีวิวสั้น', 'Shopee / Lazada (แนะนำจัดเซต Bundle)'],
+        hashtags: ['#สมุนไพรอภัยภูเบศร', '#อภัยภูเบศรของแท้', '#แชมพูอัญชัน', '#TheWalkเกษตรนวมินทร์', '#สมุนไพรไทย', '#ดูแลเส้นผม'],
+        chatSteps: [
+          { key: 'สินค้าที่สนใจ', q: 'สวัสดีครับ ร้านสมุนไพรอภัยภูเบศรยินดีต้อนรับ สนใจดูสินค้ากลุ่มไหนครับ?', quick: ['แชมพู/ครีมนวด อัญชัน', 'ชาสมุนไพร/แคปซูล', 'ครีม/สบู่บำรุงผิว'] },
+          { key: 'จำนวน', q: 'รับเป็นเซตโปรโมชั่น 2 ชิ้น หรือรับแยกชิ้นดีครับ?', quick: ['รับเป็นเซต 2 ชิ้น', 'รับ 1 ชิ้นก่อน'] },
+          { key: 'การจัดส่ง', q: 'สะดวกให้จัดส่งพัสดุ หรือแวะรับหน้าร้าน The Walk เกษตร-นวมินทร์ครับ?', quick: ['จัดส่งพัสดุครับ', 'แวะรับหน้าร้านครับ'] }
+        ]
+      },
+      {
+        id: 'biz_car',
+        category: 'car',
+        label: 'ขายสินค้า: รถยนต์ (รถบ้าน / รถสะสม)',
+        title: 'ขายรถสภาพสะสม เจ้าของดูแลถึง ประวัติครบ',
+        area: 'เกษตร-นวมินทร์ กรุงเทพฯ',
+        details: 'รถบ้านเจ้าของขายเอง ไมล์แท้ ประวัติเซอร์วิสครบ เครื่องเกียร์สมบูรณ์ พร้อมใช้งาน นัดดูรถจริงได้โซนเกษตร-นวมินทร์ ราคาคุยหน้างานได้',
+        fbGroups: [
+          'ซื้อขายรถมือสอง เจ้าของขายเอง กรุงเทพ',
+          'ตลาดรถสปอร์ต รถยุโรป รถสะสม ประเทศไทย',
+          'Facebook Marketplace (หมวดยานพาหนะ)'
+        ],
+        otherChannels: ['Facebook Marketplace (คนทักเยอะและฟรี)', 'One2Car / ตลาดรถ', 'กลุ่มคลับเฉพาะรุ่นของรถคันนั้นๆ'],
+        hashtags: ['#รถมือสองเจ้าของขายเอง', '#ขายรถบ้าน', '#รถสะสมสภาพสวย', '#รถยุโรปมือสอง', '#นัดดูรถเกษตรนวมินทร์'],
+        chatSteps: [
+          { key: 'รุ่นที่สนใจ', q: 'สวัสดีครับ สนใจสอบถามรถรุ่นไหนเป็นพิเศษครับ?', quick: ['สนใจรถยุโรป/สปอร์ต', 'สนใจรถใช้งานทั่วไป'] },
+          { key: 'การชำระเงิน', q: 'วางแผนซื้อเงินสด หรือจัดไฟแนนซ์ครับ?', quick: ['ซื้อเงินสด', 'จัดไฟแนนซ์'] },
+          { key: 'นัดดูรถ', q: 'สะดวกนัดดูรถจริงวันไหน ขอชื่อและเบอร์ติดต่อครับ', quick: ['เสาร์นี้ช่วงบ่าย โทร 081-555-4444', 'พรุ่งนี้สะดวกครับ โทร 082-333-2222'] }
+        ]
+      }
+    ];
+
+    function getCustomJobs() {
+      return JSON.parse(localStorage.getItem('ai_ads_custom_jobs') || '[]');
+    }
+
+    function getAllPresets() {
+      return [...BUILTIN_PRESETS, ...getCustomJobs()];
+    }
+
+    function getPresetById(id) {
+      return getAllPresets().find(p => p.id === id) || BUILTIN_PRESETS[0];
+    }
+
+    function populatePresetDropdowns(selectIdAfter) {
+      const all = getAllPresets();
+      const bizSel = document.getElementById('bizType');
+      const chatSel = document.getElementById('chatMode');
+      const prevBiz = selectIdAfter || bizSel.value || all[0].id;
+      const prevChat = chatSel.value || all[0].id;
+
+      bizSel.innerHTML = all.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+      chatSel.innerHTML = all.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
+
+      bizSel.value = all.some(p => p.id === prevBiz) ? prevBiz : all[0].id;
+      chatSel.value = all.some(p => p.id === prevChat) ? prevChat : all[0].id;
+      updateCustomJobButtons();
+    }
+
+    function updateCustomJobButtons() {
+      const id = document.getElementById('bizType').value;
+      const isCustom = id.startsWith('custom_');
+      document.getElementById('customJobActions').style.display = isCustom ? 'flex' : 'none';
+    }
+
+    function onBizChange() {
+      updateCustomJobButtons();
+      document.getElementById('policyBox').innerHTML = '';
+      loadCurrentPreset(true);
+    }
+
+    function loadCurrentPreset(silent) {
+      const p = getPresetById(document.getElementById('bizType').value);
+      document.getElementById('adTitle').value = p.title;
+      document.getElementById('adDetails').value = p.details;
+      if (!silent) showToast('ใส่ข้อมูลตัวอย่างของตำแหน่งนี้แล้ว');
+    }
+
+    // Add Custom Occupation Modal
+    function openAddJobModal() {
+      document.getElementById('newJobName').value = '';
+      document.getElementById('newJobArea').value = 'เกษตร-นวมินทร์ / ลาดพร้าว';
+      document.getElementById('newJobDetails').value = '';
+      document.getElementById('newJobQ').value = '';
+      document.getElementById('addJobModal').classList.add('open');
+    }
+    function closeAddJobModal() {
+      document.getElementById('addJobModal').classList.remove('open');
+    }
+    function saveNewJob() {
+      const name = document.getElementById('newJobName').value.trim();
+      const area = document.getElementById('newJobArea').value.trim() || 'กรุงเทพฯ';
+      const details = document.getElementById('newJobDetails').value.trim();
+      const customQ = document.getElementById('newJobQ').value.trim();
+
+      if (!name) {
+        showToast('กรุณากรอกชื่อตำแหน่งงาน/อาชีพครับ');
+        return;
+      }
+
+      const cleanTag = name.replace(/\s+/g, '');
+      const cleanArea = area.split('/')[0].trim().replace(/\s+/g, '');
+      const newPreset = {
+        id: 'custom_' + Date.now(),
+        category: 'job',
+        label: 'รับสมัคร (เพิ่มเอง): ' + name,
+        title: `รับสมัคร${name} (ด่วน!)`,
+        area: area,
+        details: details || `รับสมัครตำแหน่ง${name} ประจำพื้นที่ ${area} รายได้ดี สวัสดิการครบ มีสอนงานให้ สนใจทักแชทสอบถามได้ทันที`,
+        fbGroups: [
+          `หางาน ${name} กรุงเทพและปริมณฑล`,
+          `หางาน ${area} ลาดพร้าว รามอินทรา`,
+          `รับสมัครงาน ${name} งานประจำ/พาร์ทไทม์`,
+          `หางานทำ กรุงเทพ (โพสต์ฟรี)`
+        ],
+        otherChannels: [
+          `Facebook กลุ่มเฉพาะสายงาน "${name}"`,
+          `LINE OpenChat หางานโซน ${area}`,
+          'JobThai / TikTok คลิปสั้นประกาศรับสมัคร'
+        ],
+        hashtags: [
+          `#รับสมัคร${cleanTag}`,
+          `#หางาน${cleanTag}`,
+          `#หางาน${cleanArea}`,
+          '#หางานกรุงเทพ',
+          '#รับสมัครงานด่วน',
+          '#งานประจำ'
+        ],
+        chatSteps: [
+          { key: 'ประสบการณ์', q: customQ || `สวัสดีครับ! ขอบคุณที่สนใจตำแหน่ง "${name}" ข้อที่ 1: เคยมีประสบการณ์ทำงานด้านนี้มาก่อนไหมครับ?`, quick: ['เคยมีประสบการณ์ครับ/ค่ะ', 'ยังไม่มีแต่พร้อมเรียนรู้'] },
+          { key: 'พื้นที่/เดินทาง', q: `ข้อที่ 2: พักอยู่โซนไหนครับ สะดวกเดินทางมาทำงานแถว ${area} ไหมครับ?`, quick: ['อยู่ใกล้ๆ สะดวกมากครับ/ค่ะ', 'เดินทางมาได้ครับ/ค่ะ'] },
+          { key: 'เริ่มงาน/เบอร์โทร', q: 'ข้อสุดท้าย: สะดวกเริ่มงานได้เมื่อไหร่ ขอชื่อและเบอร์โทรติดต่อกลับด้วยครับ', quick: ['เริ่มงานได้ทันที โทร 081-234-5678', 'เริ่มสัปดาห์หน้า โทร 089-888-7777'] }
+        ]
+      };
+
+      const customJobs = getCustomJobs();
+      customJobs.push(newPreset);
+      localStorage.setItem('ai_ads_custom_jobs', JSON.stringify(customJobs));
+
+      populatePresetDropdowns(newPreset.id);
+      loadCurrentPreset(true);
+      resetChat();
+      closeAddJobModal();
+      showToast(`เพิ่มอาชีพ "${name}" เรียบร้อย!`);
+    }
+
+    function deleteSelectedCustomJob() {
+      const id = document.getElementById('bizType').value;
+      if (!id.startsWith('custom_')) return;
+      const customJobs = getCustomJobs().filter(j => j.id !== id);
+      localStorage.setItem('ai_ads_custom_jobs', JSON.stringify(customJobs));
+      populatePresetDropdowns(BUILTIN_PRESETS[0].id);
+      loadCurrentPreset(true);
+      resetChat();
+      showToast('ลบอาชีพที่เพิ่มเองแล้ว');
+    }
+
+    // Policy Guard Rules
     const POLICY_RULES = {
       herb: [
         { word: 'รักษาหายขาด', fix: 'ช่วยดูแลและบรรเทาอาการเบื้องต้น' },
         { word: 'การันตี', fix: 'ผลิตภัณฑ์มาตรฐานสมุนไพรไทย' },
         { word: 'หายขาด', fix: 'ช่วยดูแลสุขภาพ' },
-        { word: '100%', fix: 'จากสารสกัดสมุนไพรแท้' },
         { word: 'ลดน้ำหนัก', fix: 'ดูแลรูปร่างควบคู่การคุมอาหาร' },
         { word: 'มะเร็ง', fix: '(ห้ามกล่าวอ้างโรคเรื้อรัง)' },
-        { word: 'เบาหวาน', fix: '(ห้ามกล่าวอ้างโรคเรื้อรัง)' },
-        { word: 'สมรรถภาพ', fix: 'บำรุงร่างกาย' }
+        { word: 'เบาหวาน', fix: '(ห้ามกล่าวอ้างโรคเรื้อรัง)' }
       ],
       job: [
         { word: 'เฉพาะผู้ชาย', fix: 'เปิดรับทุกเพศที่มีคุณสมบัติตรงตามตำแหน่ง' },
@@ -623,115 +1111,121 @@
       ]
     };
 
-    const SAMPLES = {
-      job: {
-        title: 'รับสมัครพนักงานรับรถ (Valet / ขับส่งรถ)',
-        details: 'โซนเกษตร-นวมินทร์ / ลาดพร้าว เงินเดือน 15,000 - 18,000 บาท + ทิป มีใบขับขี่รถยนต์ ขับเกียร์ธรรมดาและรถยุโรปได้ รักษาความสะอาดและตรงต่อเวลา เริ่มงานได้ทันที (ทดสอบคำต้องห้าม: เฉพาะผู้ชาย อายุไม่เกิน 35)'
-      },
-      herb: {
-        title: 'เซตแชมพู+ครีมนวด อัญชัน อภัยภูเบศร',
-        details: 'ของแท้จากร้านสมุนไพรอภัยภูเบศร สาขา The Walk เกษตร-นวมินทร์ ช่วยดูแลเส้นผมและหนังศีรษะ จัดเซตสุดคุ้ม 2 ขวด 240 บาท พร้อมส่งด่วน (ทดสอบคำต้องห้าม: การันตี รักษาหายขาด 100%)'
-      },
-      car: {
-        title: 'ขายรถสปอร์ตสภาพสะสม ดูแลถึงทุกระยะ',
-        details: 'รถบ้านเจ้าของขายเอง ไมล์แท้ ประวัติเซอร์วิสครบ เครื่องเกียร์สมบูรณ์ พร้อมใช้งาน นัดดูรถได้โซนเกษตร-นวมินทร์ ราคาพิเศษคุยหน้างานได้'
-      }
-    };
-
-    function onBizChange() {
-      document.getElementById('policyBox').innerHTML = '';
+    function checkPolicy(cat, text) {
+      return (POLICY_RULES[cat] || []).filter(r => text.includes(r.word));
     }
-
-    function loadSample() {
-      const biz = document.getElementById('bizType').value;
-      document.getElementById('adTitle').value = SAMPLES[biz].title;
-      document.getElementById('adDetails').value = SAMPLES[biz].details;
-      showToast('โหลดตัวอย่างทดสอบแล้ว');
-    }
-
-    function clearAdForm() {
-      document.getElementById('adTitle').value = '';
-      document.getElementById('adDetails').value = '';
-      document.getElementById('policyBox').innerHTML = '';
-      document.getElementById('adResults').innerHTML = '<div class="alert alert-info">กรอกข้อมูลด้านซ้ายแล้วกดสร้างแอด</div>';
-    }
-
-    function checkPolicy(biz, text) {
-      const hits = [];
-      (POLICY_RULES[biz] || []).forEach(r => {
-        if (text.includes(r.word)) hits.push(r);
-      });
-      return hits;
-    }
-
-    function sanitizeText(biz, text) {
+    function sanitizeText(cat, text) {
       let clean = text;
-      (POLICY_RULES[biz] || []).forEach(r => {
-        clean = clean.split(r.word).join(r.fix);
-      });
+      (POLICY_RULES[cat] || []).forEach(r => { clean = clean.split(r.word).join(r.fix); });
       return clean;
     }
 
     function generateAds() {
-      const biz = document.getElementById('bizType').value;
+      const preset = getPresetById(document.getElementById('bizType').value);
       const title = document.getElementById('adTitle').value.trim();
       const details = document.getElementById('adDetails').value.trim();
-      const budget = Number(document.getElementById('adBudget').value) || 500;
+      const budget = postMode === 'paid' ? (Number(document.getElementById('adBudget').value) || 500) : 0;
       const platforms = getSelectedPlatforms();
 
       if (!title || !details) {
-        showToast('กรุณากรอกชื่อและรายละเอียดก่อนครับ');
-        return;
-      }
-      if (platforms.length === 0) {
-        showToast('กรุณาเลือกอย่างน้อย 1 แพลตฟอร์ม');
+        showToast('กรุณากรอกหัวข้อและรายละเอียดก่อนครับ');
         return;
       }
 
-      const fullText = title + ' ' + details;
-      const hits = checkPolicy(biz, fullText);
-      const cleanDetails = sanitizeText(biz, details);
+      const hits = checkPolicy(preset.category, title + ' ' + details);
+      const cleanDetails = sanitizeText(preset.category, details);
+      const tagString = preset.hashtags.join(' ');
 
       // Policy Box
       let policyHtml = '';
       if (hits.length > 0) {
         policyHtml += `<div class="alert alert-danger">
-          <strong>⚠️ พบคำสุ่มเสี่ยงผิดนโยบาย (${hits.length} จุด):</strong><br/>
-          ${hits.map(h => `• พบคำว่า <u>${h.word}</u> → แนะนำเปลี่ยนเป็น: <strong>${h.fix}</strong>`).join('<br/>')}
-          <div style="margin-top:6px; font-size:0.8rem;">*ระบบได้ปรับคำให้ปลอดภัยอัตโนมัติในแคปชันด้านขวาแล้ว</div>
+          <strong>⚠️ พบคำสุ่มเสี่ยง (${hits.length} จุด):</strong><br/>
+          ${hits.map(h => `• <u>${h.word}</u> → ปรับเป็น <strong>${h.fix}</strong>`).join('<br/>')}
         </div>`;
       } else {
-        policyHtml += `<div class="alert alert-success">✅ ผ่านการตรวจสอบคำต้องห้ามเบื้องต้น (Policy Guard Passed)</div>`;
+        policyHtml += `<div class="alert alert-success">✅ ข้อความปลอดภัย ผ่าน Policy Check เบื้องต้น</div>`;
       }
 
-      if (biz === 'job' && platforms.includes('Facebook/IG')) {
+      if (postMode === 'paid' && preset.category === 'job') {
         policyHtml += `<div class="alert alert-warning">
-          <strong>📌 กฎบังคับ Meta (Facebook/IG):</strong> โฆษณารับสมัครงานต้องเปิด <strong>Special Ad Category: การจ้างงาน</strong> (ระบบจะไม่ให้เจาะอายุ/เพศ ให้ใช้ข้อความคัดคน + AI แชทคัดกรองแทน)
+          <strong>📌 โหมดยิงแอดรับสมัครงาน (Meta):</strong> ต้องเปิด <strong>Special Ad Category: การจ้างงาน</strong> ระบบจะไม่ให้เลือกอายุ/เพศ ให้ใช้ข้อความคัดคุณสมบัติ + ให้ AI แชทคัดกรองแทนครับ
+        </div>`;
+      } else if (postMode === 'free') {
+        policyHtml += `<div class="alert alert-info">
+          <strong>📢 โหมดโพสต์ฟรี (ไม่เสียเงิน):</strong> แนะนำให้โพสต์ลงกลุ่ม Facebook ด้านขวาช่วง <strong>08:30–10:00 น.</strong> และ <strong>18:00–20:30 น.</strong> พร้อมใส่แฮชแท็กท้ายโพสต์ครับ
         </div>`;
       }
       document.getElementById('policyBox').innerHTML = policyHtml;
 
-      // Generate 3 Variations
-      const variants = [
-        {
-          angle: 'มุมมองที่ 1: ตรงประเด็น อ่านจบไว (เหมาะกับ Facebook / IG)',
-          copy: `🔥 ${title}\n\n${cleanDetails}\n\n✅ คัดกรองเบื้องต้นไว ทักแชทตอบคำถาม 4 ข้อ รู้ผลทันที!\n👇 กดปุ่ม "ส่งข้อความ" ด้านล่างได้เลย`
-        },
-        {
-          angle: 'มุมมองที่ 2: สคริปต์วิดีโอสั้น 15 วินาที (เหมาะกับ TikTok / Reels)',
-          copy: `[Hook 0-3 วิ]: ใครกำลังมองหา "${title}" หยุดดูคลิปนี้ก่อน!\n[Body 3-12 วิ]: ${cleanDetails}\n[CTA 12-15 วิ]: สนใจกดลิงก์หน้าโปรไฟล์ หรือทักแชทได้เลย มีระบบ AI ตอบกลับทันที 24 ชม.`
-        },
-        {
-          angle: 'มุมมองที่ 3: เน้นความน่าเชื่อถือ + ดักคำค้นหา (เหมาะกับ Google Search)',
-          copy: `Headline 1: ${title}\nHeadline 2: สอบถามด่วน ตอบไวใน 1 นาที\nDescription: ${cleanDetails.slice(0, 120)}...\nคีย์เวิร์ดแนะนำ: ${
-            biz === 'job' ? 'หางานพนักงานรับรถ, สมัครงานขับรถ กรุงเทพ, งานขับรถ เกษตรนวมินทร์' :
-            biz === 'herb' ? 'สมุนไพรอภัยภูเบศร ของแท้, แชมพูอัญชัน อภัยภูเบศร, ร้านอภัยภูเบศร เกษตรนวมินทร์' :
-            'รถมือสองสภาพสวย เจ้าของขายเอง, ซื้อรถบ้านไมล์แท้, นัดดูรถ กรุงเทพ'
-          }`
-        }
-      ];
+      // Build Variations depending on Free vs Paid
+      let variants = [];
+      if (postMode === 'free') {
+        variants = [
+          {
+            angle: 'โพสต์ลงกลุ่ม Facebook (อ่านง่าย ปิดรับสมัครไว)',
+            copy: `📣 ${title}\n📍 พื้นที่: ${preset.area}\n\n${cleanDetails}\n\n✅ สนใจสมัคร/สอบถาม ทักแชทหรือคอมเมนต์ "สนใจ" ใต้โพสต์ได้เลยครับ (มีแอดมินตอบไวมาก)\n\n${tagString}`
+          },
+          {
+            angle: 'โพสต์หน้าเพจ / LINE OpenChat (สั้นกระชับ ชัดเจน)',
+            copy: `✨ เปิดรับด่วน! ${title}\n• โซน: ${preset.area}\n• รายละเอียด: ${cleanDetails}\n\n👉 ทักแชทส่งชื่อ-เบอร์โทรเพื่อนัดคุยได้เลยครับ\n${tagString}`
+          },
+          {
+            angle: 'สคริปต์คลิปสั้น TikTok / Reels (โพสต์ฟรีดึงคนเข้าถึงเยอะ)',
+            copy: `[เปิดคลิป 0-3 วิ]: ใครอยู่โซน ${preset.area} กำลังมองหางาน/สินค้า "${title}" ฟังทางนี้!\n[เนื้อหา 3-12 วิ]: ${cleanDetails}\n[ปิดคลิป 12-15 วิ]: สนใจกดทักแชทหรือคอมเมนต์ไว้ใต้คลิปได้เลยครับ\n\nแคปชัน + แท็ก:\n${title} ${tagString}`
+          }
+        ];
+      } else {
+        variants = [
+          {
+            angle: `ยิงแอด Facebook / IG (งบ ${budget.toLocaleString()} ฿/วัน)`,
+            copy: `🔥 ${title}\n📍 ${preset.area}\n\n${cleanDetails}\n\n👇 กดปุ่ม "ส่งข้อความ" ด้านล่าง เพื่อตอบคำถามคัดกรองเบื้องต้น 4 ข้อ รู้ผลทันที!\n\n${tagString}`
+          },
+          {
+            angle: 'ยิงแอด TikTok Ads (สคริปต์ 15 วิ + CTA)',
+            copy: `[Hook]: ${title} พื้นที่ ${preset.area}\n[Body]: ${cleanDetails}\n[CTA]: กดปุ่มด้านล่างทักแชทได้เลย มีระบบ AI คัดกรองและนัดคิวให้ทันที 24 ชม.\n\n${tagString}`
+          },
+          {
+            angle: 'ยิงแอด Google Search (ดักคนพิมพ์ค้นหาตรงๆ)',
+            copy: `Headline 1: ${title}\nHeadline 2: โซน ${preset.area} | ตอบไวใน 1 นาที\nDescription: ${cleanDetails.slice(0, 115)}...\nคีย์เวิร์ดแนะนำ: ${preset.hashtags.map(t => t.replace('#', '')).join(', ')}`
+          }
+        ];
+      }
 
-      let resHtml = '';
+      // Render Placement & Hashtags Recommendation Card FIRST
+      const fbGroupHtml = preset.fbGroups.map(g => {
+        const url = `https://www.facebook.com/search/groups/?q=${encodeURIComponent(g)}`;
+        return `<div class="fb-group-item">
+          <span>🔎 <strong>${g}</strong></span>
+          <a href="${url}" target="_blank" rel="noopener">ค้นหากลุ่ม FB ↗</a>
+        </div>`;
+      }).join('');
+
+      const otherChHtml = preset.otherChannels.map(c => `<div style="font-size:0.83rem; color:#cbd5e1; margin-top:4px;">• ${c}</div>`).join('');
+
+      const tagsHtml = preset.hashtags.map(t => `<span class="tag-chip" onclick="copySingleTag('${t}')">${t}</span>`).join('');
+
+      let resHtml = `
+        <div class="ad-box" style="border-color: rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.95);">
+          <div class="ad-box-header">
+            <span class="badge badge-sky">📍 ควรไปโพสต์ที่ไหน? (หัวข้อกลุ่ม Facebook แนะนำ)</span>
+            <span class="badge ${postMode === 'free' ? 'badge-green' : 'badge-indigo'}">${postMode === 'free' ? 'โหมดโพสต์ฟรี' : 'โหมดยิงแอดเสียเงิน'}</span>
+          </div>
+          ${fbGroupHtml}
+          <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border);">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--accent);">ช่องทางเสริมที่แนะนำ:</div>
+            ${otherChHtml}
+          </div>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:0.82rem; font-weight:700; color:#c7d2fe;">🏷️ แท็ก (#Tag) ที่ควรใส่ (แตะเพื่อคัดลอก)</span>
+              <button class="btn btn-secondary btn-sm" onclick="copyAllTags()">คัดลอกแท็กทั้งหมด</button>
+            </div>
+            <div class="tag-cloud">${tagsHtml}</div>
+          </div>
+        </div>
+      `;
+
       variants.forEach((v, idx) => {
         resHtml += `
           <div class="ad-box">
@@ -739,7 +1233,7 @@
               <span class="badge badge-indigo">${v.angle}</span>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-secondary btn-sm" onclick="copyText(${idx})">คัดลอก</button>
-                <button class="btn btn-success btn-sm" onclick="saveDraft(${idx})">บันทึกแบบร่าง</button>
+                <button class="btn btn-success btn-sm" onclick="saveDraft(${idx})">บันทึก</button>
               </div>
             </div>
             <div class="ad-text" id="adCopy_${idx}"></div>
@@ -753,15 +1247,24 @@
       });
 
       window._lastGenerated = {
-        biz, title, budget, platforms,
+        mode: postMode,
+        title, budget, platforms,
         policyPassed: hits.length === 0,
+        tags: tagString,
         variants
       };
     }
 
+    function copySingleTag(tag) {
+      navigator.clipboard.writeText(tag).then(() => showToast('คัดลอก ' + tag + ' แล้ว'));
+    }
+    function copyAllTags() {
+      if (!window._lastGenerated) return;
+      navigator.clipboard.writeText(window._lastGenerated.tags).then(() => showToast('คัดลอกแฮชแท็กทั้งหมดแล้ว'));
+    }
     function copyText(idx) {
       const txt = document.getElementById('adCopy_' + idx).textContent;
-      navigator.clipboard.writeText(txt).then(() => showToast('คัดลอกแคปชันแล้ว'));
+      navigator.clipboard.writeText(txt).then(() => showToast('คัดลอกข้อความเรียบร้อย'));
     }
 
     function saveDraft(idx) {
@@ -771,7 +1274,7 @@
       drafts.unshift({
         id: Date.now(),
         date: new Date().toLocaleString('th-TH'),
-        biz: g.biz,
+        mode: g.mode,
         title: g.title,
         platforms: g.platforms,
         budget: g.budget,
@@ -781,43 +1284,51 @@
       });
       localStorage.setItem('ai_ads_drafts', JSON.stringify(drafts));
       updateDraftCount();
-      showToast('บันทึกเป็นแบบร่างแคมเปญแล้ว');
+      showToast('บันทึกแบบร่างแล้ว');
     }
 
     function updateDraftCount() {
       const drafts = JSON.parse(localStorage.getItem('ai_ads_drafts') || '[]');
-      document.getElementById('draftCount').textContent = drafts.length;
+      document.querySelectorAll('.draftCountVal').forEach(el => el.textContent = drafts.length);
     }
 
     function renderDrafts() {
       const drafts = JSON.parse(localStorage.getItem('ai_ads_drafts') || '[]');
+      const freeCnt = drafts.filter(d => d.mode === 'free').length;
+      const paidCnt = drafts.length - freeCnt;
+      const totalBudget = drafts.reduce((s, d) => s + (d.mode === 'paid' ? (Number(d.budget) || 0) : 0), 0);
+
       document.getElementById('kpiDrafts').textContent = drafts.length;
-      document.getElementById('kpiPassed').textContent = drafts.filter(d => d.policyPassed).length;
-      const totalBudget = drafts.reduce((s, d) => s + (Number(d.budget) || 0), 0);
+      document.getElementById('kpiSplit').textContent = `${freeCnt} / ${paidCnt}`;
       document.getElementById('kpiBudget').textContent = totalBudget.toLocaleString() + ' ฿';
 
       const list = document.getElementById('draftsList');
       if (drafts.length === 0) {
-        list.innerHTML = '<div class="alert alert-info">ยังไม่มีแบบร่างแคมเปญ — ไปที่แท็บ 1 เพื่อสร้างและกดบันทึกแบบร่างได้เลยครับ</div>';
+        list.innerHTML = '<div class="alert alert-info">ยังไม่มีแบบร่าง — ไปที่แท็บ 1 เพื่อสร้างโพสต์และกด "บันทึก" ได้เลยครับ</div>';
         return;
       }
       list.innerHTML = drafts.map((d, i) => `
         <div class="ad-box">
           <div class="ad-box-header">
-            <div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
               <strong>${d.title}</strong>
-              <span class="badge ${d.policyPassed ? 'badge-green' : 'badge-yellow'}">${d.policyPassed ? 'Policy ผ่าน' : 'มีการแก้คำอัตโนมัติ'}</span>
-              <span class="badge badge-indigo">${d.platforms.join(', ')}</span>
-              <span class="badge badge-indigo">งบ ${Number(d.budget).toLocaleString()} ฿/วัน</span>
+              <span class="badge ${d.mode === 'free' ? 'badge-green' : 'badge-indigo'}">${d.mode === 'free' ? 'โพสต์ฟรี' : 'ยิงแอด ' + Number(d.budget).toLocaleString() + ' ฿/วัน'}</span>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deleteDraft(${i})">ลบ</button>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="copyDraft(${i})">คัดลอก</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteDraft(${i})">ลบ</button>
+            </div>
           </div>
-          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:6px;">บันทึกเมื่อ: ${d.date} • ${d.angle}</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:6px;">${d.date} • ${d.angle}</div>
           <div class="ad-text">${d.copy.replace(/</g, '&lt;')}</div>
         </div>
       `).join('');
     }
 
+    function copyDraft(i) {
+      const drafts = JSON.parse(localStorage.getItem('ai_ads_drafts') || '[]');
+      if (drafts[i]) navigator.clipboard.writeText(drafts[i].copy).then(() => showToast('คัดลอกแบบร่างแล้ว'));
+    }
     function deleteDraft(i) {
       const drafts = JSON.parse(localStorage.getItem('ai_ads_drafts') || '[]');
       drafts.splice(i, 1);
@@ -825,7 +1336,6 @@
       updateDraftCount();
       renderDrafts();
     }
-
     function clearAllDrafts() {
       localStorage.removeItem('ai_ads_drafts');
       updateDraftCount();
@@ -834,43 +1344,17 @@
     }
 
     // TAB 2: AI SCREENING CHAT
-    const FLOWS = {
-      job: {
-        name: 'สมัครพนักงานรับรถ',
-        steps: [
-          { key: 'license', q: 'สวัสดีครับ! ขอบคุณที่สนใจตำแหน่งพนักงานรับรถ ขอสอบถามข้อมูลคัดกรอง 4 ข้อสั้นๆ นะครับ ข้อที่ 1: คุณมีใบขับขี่รถยนต์ส่วนบุคคลที่ยังไม่หมดอายุไหมครับ?', quick: ['มีใบขับขี่ครับ', 'ยังไม่มีครับ'] },
-          { key: 'manual', q: 'ข้อที่ 2: สามารถขับรถเกียร์ธรรมดา (กระปุก) และขับรถยุโรปได้ไหมครับ?', quick: ['ขับเกียร์ธรรมดาได้ครับ', 'ขับได้แต่เกียร์ออโต้'] },
-          { key: 'area', q: 'ข้อที่ 3: ตอนนี้พักอยู่แถวไหนครับ? สะดวกเดินทางมาโซนเกษตร-นวมินทร์ไหม?', quick: ['อยู่ลาดพร้าว สะดวกครับ', 'อยู่รามอินทรา สะดวกครับ', 'อยู่ต่างจังหวัด'] },
-          { key: 'start', q: 'ข้อสุดท้ายครับ: สะดวกเริ่มงานได้เมื่อไหร่ และขอชื่อ-เบอร์โทรติดต่อกลับด้วยครับ', quick: ['เริ่มงานได้ทันที โทร 081-234-5678', 'เริ่มต้นเดือนหน้า โทร 089-999-8888'] }
-        ]
-      },
-      car: {
-        name: 'ลูกค้าสนใจซื้อรถ',
-        steps: [
-          { key: 'model', q: 'สวัสดีครับ สนใจสอบถามรถรุ่นไหนเป็นพิเศษครับ?', quick: ['สนใจรถยุโรป/สปอร์ต', 'สนใจรถใช้งานทั่วไป'] },
-          { key: 'payment', q: 'ไม่ทราบว่าวางแผนซื้อเป็นเงินสด หรือจัดไฟแนนซ์ครับ?', quick: ['ซื้อเงินสด', 'จัดไฟแนนซ์'] },
-          { key: 'visit', q: 'สะดวกนัดเข้ามาดูรถจริงวันไหนดีครับ? ขอชื่อและเบอร์ติดต่อไว้ให้ทีมงานยืนยันคิวครับ', quick: ['เสาร์นี้ช่วงบ่าย โทร 081-555-4444', 'พรุ่งนี้สะดวกครับ โทร 082-333-2222'] }
-        ]
-      },
-      herb: {
-        name: 'ลูกค้าสนใจสมุนไพร',
-        steps: [
-          { key: 'item', q: 'สวัสดีครับ ร้านสมุนไพรอภัยภูเบศรยินดีต้อนรับ สนใจดูสินค้ากลุ่มไหนครับ?', quick: ['แชมพู/ครีมนวด อัญชัน', 'ชาสมุนไพร/แคปซูล', 'ครีม/สบู่บำรุงผิว'] },
-          { key: 'qty', q: 'รับเป็นเซตโปรโมชั่น (2 ชิ้นคุ้มกว่า) หรือรับแยกชิ้นดีครับ?', quick: ['รับเป็นเซต 2 ชิ้น', 'รับ 1 ชิ้นก่อน'] },
-          { key: 'delivery', q: 'สะดวกให้จัดส่งพัสดุ หรือแวะรับหน้าร้าน The Walk เกษตร-นวมินทร์ครับ?', quick: ['จัดส่งพัสดุครับ', 'รับหน้าร้านครับ'] }
-        ]
-      }
-    };
-
     let chatStep = 0;
     let chatAnswers = {};
 
     function resetChat() {
-      const mode = document.getElementById('chatMode').value;
+      const p = getPresetById(document.getElementById('chatMode').value);
       chatStep = 0;
       chatAnswers = {};
       document.getElementById('chatBox').innerHTML = '';
-      appendMsg('ai', FLOWS[mode].steps[0].q);
+      if (p.chatSteps && p.chatSteps.length > 0) {
+        appendMsg('ai', p.chatSteps[0].q);
+      }
       renderQuickReplies();
       renderSummary();
     }
@@ -885,68 +1369,60 @@
     }
 
     function renderQuickReplies() {
-      const mode = document.getElementById('chatMode').value;
-      const stepObj = FLOWS[mode].steps[chatStep];
+      const p = getPresetById(document.getElementById('chatMode').value);
+      const stepObj = p.chatSteps[chatStep];
       const qr = document.getElementById('quickReplies');
       if (!stepObj) { qr.innerHTML = ''; return; }
       qr.innerHTML = stepObj.quick.map(q => `<button class="btn btn-secondary btn-sm" onclick="sendChat('${q.replace(/'/g, "\\'")}')">${q}</button>`).join('');
     }
 
     function sendChat(presetText) {
-      const mode = document.getElementById('chatMode').value;
+      const p = getPresetById(document.getElementById('chatMode').value);
       const input = document.getElementById('chatInput');
       const text = presetText || input.value.trim();
       if (!text) return;
       input.value = '';
-
       appendMsg('user', text);
-      const steps = FLOWS[mode].steps;
-      if (chatStep < steps.length) {
-        chatAnswers[steps[chatStep].key] = text;
+
+      if (chatStep < p.chatSteps.length) {
+        chatAnswers[p.chatSteps[chatStep].key] = text;
         chatStep++;
         setTimeout(() => {
-          if (chatStep < steps.length) {
-            appendMsg('ai', steps[chatStep].q);
+          if (chatStep < p.chatSteps.length) {
+            appendMsg('ai', p.chatSteps[chatStep].q);
           } else {
-            appendMsg('ai', 'ขอบคุณสำหรับข้อมูลครับ! ระบบ AI ได้สรุปประวัติของคุณส่งให้ผู้จัดการเรียบร้อยแล้ว จะรีบติดต่อกลับโดยเร็วที่สุดครับ');
+            appendMsg('ai', 'ขอบคุณสำหรับข้อมูลครบถ้วนครับ! ระบบ AI ได้สรุปข้อมูลส่งให้ผู้จัดการแล้ว จะรีบติดต่อกลับโดยเร็วที่สุดครับ');
           }
           renderQuickReplies();
           renderSummary();
-        }, 250);
+        }, 220);
       }
     }
 
-    function evaluateLead(mode, ans) {
-      if (mode === 'job') {
-        const hasLicense = (ans.license || '').includes('มี') && !(ans.license || '').includes('ไม่');
-        const hasManual = (ans.manual || '').includes('ธรรมดา');
-        if (hasLicense && hasManual) return { label: 'ผ่านเกณฑ์ (แนะนำเรียกสัมภาษณ์)', cls: 'badge-green' };
-        if (hasLicense) return { label: 'รอพิจารณา (ขับได้แต่ออโต้)', cls: 'badge-yellow' };
-        if (ans.license) return { label: 'ไม่ผ่านเกณฑ์เบื้องต้น', cls: 'badge-red' };
-      }
-      return Object.keys(ans).length >= 2 ? { label: 'ข้อมูลครบ พร้อมปิดการขาย', cls: 'badge-green' } : { label: 'กำลังสอบถาม...', cls: 'badge-indigo' };
+    function evaluateLead(p, ans) {
+      const vals = Object.values(ans);
+      if (vals.length === 0) return { label: 'กำลังสอบถาม...', cls: 'badge-indigo' };
+      if (vals.length >= p.chatSteps.length) return { label: 'ข้อมูลครบ — พร้อมนัดสัมภาษณ์/ปิดการขาย', cls: 'badge-green' };
+      return { label: `เก็บข้อมูลแล้ว ${vals.length}/${p.chatSteps.length} ข้อ`, cls: 'badge-yellow' };
     }
 
     function renderSummary() {
-      const mode = document.getElementById('chatMode').value;
-      const status = evaluateLead(mode, chatAnswers);
+      const p = getPresetById(document.getElementById('chatMode').value);
+      const status = evaluateLead(p, chatAnswers);
       let html = `<div style="margin-bottom:10px;"><span class="badge ${status.cls}">${status.label}</span></div>`;
-      FLOWS[mode].steps.forEach(s => {
-        html += `<div class="summary-item"><span style="color:var(--text-muted)">${s.key}</span><strong>${chatAnswers[s.key] || '-'}</strong></div>`;
+      p.chatSteps.forEach(s => {
+        html += `<div class="summary-item"><span style="color:var(--text-muted)">${s.key}</span><strong style="text-align:right;">${chatAnswers[s.key] || '-'}</strong></div>`;
       });
       document.getElementById('screenSummary').innerHTML = html;
     }
 
     function saveScreenedLead() {
-      if (Object.keys(chatAnswers).length === 0) {
-        showToast('ยังไม่มีข้อมูลจากการแชทครับ');
-        return;
-      }
-      const mode = document.getElementById('chatMode').value;
-      const status = evaluateLead(mode, chatAnswers);
+      if (Object.keys(chatAnswers).length === 0) { showToast('ยังไม่มีข้อมูลจากการแชทครับ'); return; }
+      const p = getPresetById(document.getElementById('chatMode').value);
+      const status = evaluateLead(p, chatAnswers);
       const leads = JSON.parse(localStorage.getItem('ai_ads_leads') || '[]');
       leads.unshift({
-        type: FLOWS[mode].name,
+        type: p.label,
         summary: Object.values(chatAnswers).join(' | '),
         status: status.label,
         cls: status.cls
@@ -976,7 +1452,7 @@
     function exportLeadsCSV() {
       const leads = JSON.parse(localStorage.getItem('ai_ads_leads') || '[]');
       if (leads.length === 0) { showToast('ไม่มีข้อมูลให้ส่งออก'); return; }
-      const rows = [['ประเภท', 'รายละเอียด', 'สถานะ'], ...leads.map(l => [l.type, l.summary, l.status])];
+      const rows = [['ตำแหน่ง/ประเภท', 'รายละเอียด', 'สถานะ'], ...leads.map(l => [l.type, l.summary, l.status])];
       const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
@@ -999,8 +1475,7 @@
       document.getElementById('valPack').textContent = packCost + ' ฿';
       document.getElementById('valAdCost').textContent = adCost + ' ฿';
 
-      const baseFeePct = 16.05 + 3.21; // 19.26%
-      const totalFeePct = baseFeePct + progPct;
+      const totalFeePct = 16.05 + 3.21 + progPct;
       const fixedFee = platform === 'shopee' ? 1.07 : 0;
 
       const cogs = price * (1 - marginPct / 100);
@@ -1008,7 +1483,6 @@
       const netProfit = price - cogs - platformFee - packCost - adCost;
       const netPct = (netProfit / price) * 100;
 
-      // Target price to keep original gross profit baht + packing + adCost
       const desiredGrossBaht = price * (marginPct / 100);
       const targetPrice = (cogs + desiredGrossBaht + packCost + adCost + fixedFee) / (1 - totalFeePct / 100);
       const markupPct = ((targetPrice - price) / price) * 100;
@@ -1031,16 +1505,18 @@
 
       let verdict = '';
       if (netProfit <= 0) {
-        verdict = `<div class="alert alert-danger"><strong>❌ ขาดทุนทันที!</strong> ไม่ควรขายราคานี้บน ${platform.toUpperCase()} ต้องปรับราคาเป็นประมาณ <strong>${Math.ceil(targetPrice)} ฿</strong> หรือจัดเป็นเซต (Bundle) เพื่อลดสัดส่วนค่ากล่อง</div>`;
+        verdict = `<div class="alert alert-danger"><strong>❌ ขาดทุนทันที!</strong> ต้องปรับราคาเป็นประมาณ <strong>${Math.ceil(targetPrice)} ฿</strong> หรือจัดเป็นเซต (Bundle) เพื่อลดสัดส่วนค่ากล่อง</div>`;
       } else if (netPct < 10) {
-        verdict = `<div class="alert alert-warning"><strong>⚠️ กำไรบางมาก (เหลือแค่ ${netPct.toFixed(1)}%):</strong> หากยิงแอดหรือมีออเดอร์ตีกลับจะเข้าเนื้อทันที แนะนำให้จัดเซต 2–3 ชิ้น หรือดึงลูกค้ากลับมาซื้อซ้ำทาง LINE/หน้าร้านแทน</div>`;
+        verdict = `<div class="alert alert-warning"><strong>⚠️ กำไรบางมาก (เหลือแค่ ${netPct.toFixed(1)}%):</strong> หากยิงแอดหรือมีออเดอร์ตีกลับจะเข้าเนื้อ แนะนำจัดเซต 2–3 ชิ้น หรือดึงลูกค้าซื้อซ้ำทาง LINE/หน้าร้านแทน</div>`;
       } else {
-        verdict = `<div class="alert alert-success"><strong>✅ ยังพอมีกำไร (${netPct.toFixed(1)}%):</strong> สามารถลงขายได้ แต่ควรคุมงบโฆษณาต่อออเดอร์ไม่ให้เกิน ${Math.max(0, netProfit).toFixed(0)} บาท</div>`;
+        verdict = `<div class="alert alert-success"><strong>✅ ยังพอมีกำไร (${netPct.toFixed(1)}%):</strong> ลงขายได้ แต่คุมงบโฆษณาต่อออเดอร์ไม่ให้เกิน ${Math.max(0, netProfit).toFixed(0)} บาท</div>`;
       }
       document.getElementById('calcVerdict').innerHTML = verdict;
     }
 
     // Init
+    populatePresetDropdowns('job_herb_sales');
+    loadCurrentPreset(true);
     updateDraftCount();
     resetChat();
     renderLeads();
