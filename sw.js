@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-ads-hub-v2';
+const CACHE_NAME = 'ai-ads-hub-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('generativelanguage.googleapis.com')) return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {

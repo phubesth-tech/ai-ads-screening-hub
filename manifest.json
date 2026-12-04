@@ -1,7 +1,7 @@
 {
   "name": "AI Ads & Screening Hub",
   "short_name": "AI Ads Hub",
-  "description": "สร้างโพสต์ฟรี/ยิงแอด แนะนำกลุ่ม Facebook + แฮชแท็ก AI คัดกรอง และคำนวณกำไร Shopee/Lazada",
+  "description": "เชื่อม Gemini AI จริง — เกลาแคปชันโพสต์ฟรี/ยิงแอด แนะนำกลุ่ม FB & แท็ก คัดกรอง และคำนวณกำไร",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
