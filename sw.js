@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-ads-hub-v4';
+const CACHE_NAME = 'ai-ads-hub-v5';
 const ASSETS = [
   './',
   './index.html',

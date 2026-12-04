@@ -453,11 +453,12 @@
           </div>
 
           <div id="refineSection" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
-            <label style="margin-top:0;">💬 สั่ง Gemini AI ปรับแก้เพิ่มเติม (เช่น "ขอเน้นเงินเดือนให้เด่น", "ตัดเรื่องอายุ/เพศออกให้ยิงแอดผ่าน")</label>
+            <label style="margin-top:0;">💬 สั่ง Gemini AI ปรับแก้เพิ่มเติม (เช่น "ตัดเรื่องอายุออก", "ขอเน้นเงินเดือนให้เด่น", "แก้ให้สั้นลง")</label>
             <div class="refine-bar">
               <input type="text" id="refineInput" placeholder="พิมพ์คำสั่งให้ AI แก้ไขเพิ่ม..." onkeydown="if(event.key==='Enter') refineAds()" />
               <button id="refineBtn" class="btn btn-primary btn-sm" onclick="refineAds()">สั่ง AI แก้เพิ่ม</button>
             </div>
+            <div id="refineStatus"></div>
           </div>
         </div>
       </div>
@@ -837,21 +838,17 @@
       showToast('ลบ API Key แล้ว');
     }
 
-    async function callGeminiAPI({ contents, systemInstruction, responseMimeType, keyOverride, modelOverride }) {
-      const apiKey = keyOverride || getGeminiKey();
-      const model = modelOverride || getGeminiModel();
-      if (!apiKey) throw new Error('NO_API_KEY');
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+    async function callSingleGeminiModel({ apiKey, model, contents, systemInstruction, responseMimeType }) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const body = { contents };
       if (systemInstruction) {
         body.systemInstruction = { parts: [{ text: systemInstruction }] };
       }
-      if (responseMimeType) {
-        body.generationConfig = { responseMimeType, temperature: 0.7 };
-      } else {
-        body.generationConfig = { temperature: 0.7 };
-      }
+      body.generationConfig = responseMimeType
+        ? { responseMimeType, temperature: 0.7 }
+        : { temperature: 0.7 };
 
       const res = await fetch(url, {
         method: 'POST',
@@ -859,14 +856,65 @@
         body: JSON.stringify(body)
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = data?.error?.message || `HTTP ${res.status}`;
-        throw new Error(msg);
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
       }
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!text) throw new Error('ไม่ได้รับคำตอบจาก Gemini');
       return text;
+    }
+
+    async function callGeminiAPI({ contents, systemInstruction, responseMimeType, keyOverride, modelOverride, onStatus }) {
+      const apiKey = keyOverride || getGeminiKey();
+      const primaryModel = modelOverride || getGeminiModel();
+      if (!apiKey) throw new Error('NO_API_KEY');
+
+      // Fallback chain when Google server returns 503 / high demand / 429
+      const fallbackCandidates = modelOverride
+        ? [primaryModel]
+        : Array.from(new Set([
+            primaryModel,
+            'gemini-3.5-flash-lite',
+            'gemini-3.5-flash',
+            'gemini-2.5-pro'
+          ]));
+
+      let lastErr = null;
+      for (let i = 0; i < fallbackCandidates.length; i++) {
+        const m = fallbackCandidates[i];
+        // Try primary model up to 2 times if high demand, fallback models once
+        const maxAttempts = i === 0 ? 2 : 1;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          try {
+            if (onStatus && (i > 0 || attempt > 1)) {
+              onStatus(i === 0
+                ? `เซิร์ฟเวอร์คนใช้เยอะ กำลังลองใหม่ (${m})...`
+                : `รุ่นหลักคนใช้เยอะ กำลังสลับไปใช้ ${m} อัตโนมัติ...`);
+            }
+            const text = await callSingleGeminiModel({ apiKey, model: m, contents, systemInstruction, responseMimeType });
+            window._lastUsedModel = m;
+            return text;
+          } catch (err) {
+            lastErr = err;
+            const msg = String(err.message || '').toLowerCase();
+            const isTransient = err.status === 503 || err.status === 429 || msg.includes('high demand') || msg.includes('overloaded') || msg.includes('temporarily');
+            const isUnavailable = err.status === 404 || msg.includes('no longer available') || msg.includes('not found');
+            if (isTransient && attempt < maxAttempts) {
+              await sleep(1400);
+              continue;
+            }
+            if (isTransient || isUnavailable) {
+              break; // try next fallback model
+            }
+            throw err; // invalid key or bad request -> fail immediately
+          }
+        }
+      }
+      throw lastErr || new Error('เรียก Gemini AI ไม่สำเร็จ');
     }
 
     async function testGeminiKey() {
@@ -1095,10 +1143,15 @@
         return;
       }
 
+      const refineStatus = document.getElementById('refineStatus');
       genBtn.disabled = true;
       genBtn.innerHTML = '<span class="loader"></span> Gemini AI กำลังคิดและเกลาข้อความ...';
-      if (refineBtn) refineBtn.disabled = true;
-      engineBadge.textContent = 'กำลังเรียก Gemini AI...';
+      if (refineBtn) {
+        refineBtn.disabled = true;
+        if (refineInstruction) refineBtn.innerHTML = '<span class="loader"></span> กำลังแก้...';
+      }
+      if (refineStatus) refineStatus.innerHTML = '';
+      engineBadge.textContent = refineInstruction ? 'AI กำลังแก้ไขตามคำสั่ง...' : 'กำลังเรียก Gemini AI...';
       engineBadge.className = 'badge badge-yellow';
 
       const modeText = postMode === 'free'
@@ -1131,37 +1184,61 @@
   ]
 }`;
 
+      let prevCopyBlock = '';
+      if (refineInstruction && window._lastGenerated && window._lastGenerated.variants) {
+        prevCopyBlock = '\n\n--- ข้อความเดิมที่สร้างไว้ก่อนหน้านี้ ---\n' +
+          window._lastGenerated.variants.map((v, i) => `[แบบที่ ${i+1}: ${v.angle}]\n${v.copy}`).join('\n\n');
+      }
+
       const userPrompt = `รูปแบบ: ${modeText}
 ช่องทางที่เลือก: ${platforms.join(', ')}
 สไตล์ภาษา: ${tone}
 หัวข้อ: ${title}
-รายละเอียดดิบจากผู้ใช้: ${details}
-${refineInstruction ? `\nคำสั่งปรับแก้เพิ่มเติมจากผู้ใช้: ${refineInstruction}` : ''}`;
+รายละเอียดดิบจากผู้ใช้: ${details}${prevCopyBlock}
+${refineInstruction ? `\n\n*** คำสั่งแก้ไขจากผู้ใช้ (สำคัญมาก ต้องแก้ไขข้อความทั้ง 3 แบบตามคำสั่งนี้อย่างเคร่งครัด ห้ามคงส่วนที่ผู้ใช้สั่งตัดออกไว้เด็ดขาด): ${refineInstruction} ***` : ''}`;
 
       try {
         const raw = await callGeminiAPI({
           systemInstruction: sysPrompt,
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          responseMimeType: 'application/json'
+          responseMimeType: 'application/json',
+          onStatus: (st) => {
+            engineBadge.textContent = st;
+            if (refineStatus && refineInstruction) {
+              refineStatus.innerHTML = `<div class="alert alert-info" style="margin-top:8px;">⏳ ${st}</div>`;
+            }
+          }
         });
         const cleanJson = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
         const data = JSON.parse(cleanJson);
         renderAiOutput(data, title, budget, platforms, true);
-        engineBadge.textContent = `✨ Gemini (${getGeminiModel()})`;
+        const usedModel = window._lastUsedModel || getGeminiModel();
+        engineBadge.textContent = `✨ Gemini (${usedModel})`;
         engineBadge.className = 'badge badge-green';
         document.getElementById('refineSection').style.display = 'block';
-        showToast('Gemini AI เกลาข้อความเสร็จแล้ว!');
+        if (refineInstruction && refineStatus) {
+          refineStatus.innerHTML = `<div class="alert alert-success" style="margin-top:8px;">✅ แก้ไขตามคำสั่ง "${refineInstruction}" เรียบร้อยแล้ว! (เลื่อนขึ้นดูข้อความใหม่ด้านบน)</div>`;
+          document.getElementById('adResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        showToast(refineInstruction ? 'Gemini AI แก้ไขข้อความให้แล้ว!' : 'Gemini AI เกลาข้อความเสร็จแล้ว!');
       } catch (err) {
         engineBadge.textContent = 'เกิดข้อผิดพลาด';
         engineBadge.className = 'badge badge-red';
-        document.getElementById('policyBox').innerHTML = `<div class="alert alert-danger">
+        const errHtml = `<div class="alert alert-danger">
           <strong>❌ เรียก Gemini AI ไม่สำเร็จ:</strong> ${err.message}<br/>
           <button class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="openApiModal()">ตรวจสอบ API Key / รุ่นโมเดล</button>
         </div>`;
+        document.getElementById('policyBox').innerHTML = errHtml;
+        if (refineStatus && refineInstruction) {
+          refineStatus.innerHTML = errHtml;
+        }
       } finally {
         genBtn.disabled = false;
         genBtn.innerHTML = '✨ ให้ Gemini AI เกลาข้อความ + แนะนำกลุ่ม FB & แท็ก';
-        if (refineBtn) refineBtn.disabled = false;
+        if (refineBtn) {
+          refineBtn.disabled = false;
+          refineBtn.textContent = 'สั่ง AI แก้เพิ่ม';
+        }
       }
     }
 
@@ -1170,6 +1247,10 @@ ${refineInstruction ? `\nคำสั่งปรับแก้เพิ่ม�
       if (!cmd) { showToast('พิมพ์คำสั่งที่อยากให้ AI แก้เพิ่มก่อนครับ'); return; }
       generateAds(cmd);
       document.getElementById('refineInput').value = '';
+    }
+
+    function autoFixPolicyIssues() {
+      generateAds('ช่วยลบหรือปรับคำที่ผิดนโยบาย/คำเตือนทั้งหมดออก (เช่น ช่วงอายุ เพศ หรือคำเคลมเกินจริง) ให้ข้อความทั้ง 3 แบบผ่านกฎโฆษณา 100%');
     }
 
     function renderOfflineFallback(preset, title, details, budget, platforms) {
@@ -1219,6 +1300,7 @@ ${refineInstruction ? `\nคำสั่งปรับแก้เพิ่ม�
         pHtml += `<div class="alert ${cls}">
           <strong>⚠️ ผลการตรวจนโยบาย (${data.policy_issues.length} จุด):</strong><br/>
           ${data.policy_issues.map(it => `• <u>${it.found}</u> — ${it.reason} → <strong>${it.suggestion}</strong>`).join('<br/>')}
+          ${isRealAi ? `<div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="autoFixPolicyIssues()">✨ ให้ AI แก้คำที่ผิดกฎเหล่านี้อัตโนมัติ</button></div>` : ''}
         </div>`;
       } else {
         pHtml += `<div class="alert alert-success">✅ ผ่านการตรวจสอบนโยบายเบื้องต้น</div>`;
