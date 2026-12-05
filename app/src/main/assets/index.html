@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cockpit IR Pro v2.4</title>
+<style>
+  :root {
+    --bg-grad: radial-gradient(circle at 50% -15%, #3d280b 0%, #110d08 45%, #040508 100%);
+    --card: linear-gradient(155deg, rgba(33, 27, 20, 0.96), rgba(9, 10, 15, 0.99));
+    --carbon: repeating-linear-gradient(45deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 2px, transparent 2px, transparent 6px);
+    --border: rgba(251, 191, 36, 0.25);
+    --tv: #f59e0b;
+    --ac: #06b6d4;
+    --fan: #a855f7;
+    --accent: #fbbf24;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  body.theme-cyber {
+    --bg-grad: radial-gradient(circle at 50% -15%, #1d2d50 0%, #070c18 45%, #03050a 100%);
+    --card: linear-gradient(155deg, rgba(20, 30, 52, 0.95), rgba(8, 12, 22, 0.99));
+    --border: rgba(56, 189, 248, 0.24);
+    --accent: #38bdf8;
+  }
+  body.theme-emerald {
+    --bg-grad: radial-gradient(circle at 50% -15%, #09352b 0%, #061414 45%, #030708 100%);
+    --card: linear-gradient(155deg, rgba(14, 36, 33, 0.95), rgba(6, 13, 15, 0.99));
+    --border: rgba(52, 211, 153, 0.26);
+    --accent: #34d399;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  input, select, textarea { user-select: text; }
+
+  body {
+    margin: 0;
+    padding: 8px 10px 14px;
+    background: var(--bg-grad);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(12, 16, 26, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 8px 12px;
+    flex-wrap: wrap; gap: 7px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 13.5px; letter-spacing: 0.7px; }
+  .brand small { color: var(--accent); font-size: 10.5px; font-weight: 800; }
+  .ir-led {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #22c55e; box-shadow: 0 0 10px #22c55e; transition: 0.1s;
+  }
+  .ir-led.wifi { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; }
+  .ir-led.firing { background: #ef4444; box-shadow: 0 0 18px #ef4444; transform: scale(1.45); }
+  .ir-led.offline { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text); padding: 6px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .pill:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.18); }
+  .pill.kbd { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
+  .pill.scan { border-color: rgba(245, 158, 11, 0.55); color: #fcd34d; background: rgba(245, 158, 11, 0.12); }
+
+  /* Main Navigation Bar (Cockpit vs My Devices) */
+  .main-nav {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: rgba(10, 14, 24, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 5px;
+  }
+  .nav-tab {
+    border: none; background: transparent; color: #94a3b8;
+    padding: 10px 8px; border-radius: 12px; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: 0.15s;
+  }
+  .nav-tab.active {
+    background: linear-gradient(180deg, rgba(251, 191, 36, 0.25), rgba(245, 158, 11, 0.12));
+    color: #fff;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  body.theme-cyber .nav-tab.active {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.12));
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+  body.theme-emerald .nav-tab.active {
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.26), rgba(16, 185, 129, 0.12));
+    border-color: rgba(52, 211, 153, 0.55);
+  }
+
+  /* Slot Pickers */
+  .slot-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .slot-picker {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(12, 16, 28, 0.85); border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px 8px;
+  }
+  .slot-picker label { font-size: 11px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .slot-picker select {
+    flex: 1; background: #070a12; color: #fff; border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px; padding: 7px 8px; font-size: 12px; font-weight: 700; outline: none; min-width: 0;
+  }
+
+  /* Cockpit Dual Grid */
+  .cockpit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; flex: 1; }
+  @media (max-width: 680px) {
+    .cockpit { grid-template-columns: 1fr; }
+    .slot-bar { grid-template-columns: 1fr; }
+    .slot-picker.right-only, .panel-slot[data-slot="right"] { display: none; }
+  }
+
+  /* Supercar Card */
+  .card {
+    background-image: var(--carbon), var(--card);
+    border: 1px solid var(--border);
+    border-radius: 26px; padding: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    min-height: 515px; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.7;
+  }
+  .card.rim-tv { border-color: rgba(245, 158, 11, 0.36); }
+  .card.rim-tv::before { background: linear-gradient(90deg, transparent, #f59e0b, transparent); }
+  .card.rim-ac { border-color: rgba(6, 182, 212, 0.36); }
+  .card.rim-ac::before { background: linear-gradient(90deg, transparent, #06b6d4, transparent); }
+  .card.rim-fan { border-color: rgba(168, 85, 247, 0.36); }
+  .card.rim-fan::before { background: linear-gradient(90deg, transparent, #a855f7, transparent); }
+  .card.rim-pad { border-color: rgba(34, 197, 94, 0.36); }
+
+  .card-header { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dev-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .card-title { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-sub { font-size: 11px; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
+  .wifi-badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45);
+  }
+  .brand-select {
+    background: #070a12; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 700; max-width: 145px;
+  }
+
+  /* Compact TV Top Row (Small Dial + Power/Mute/Keyboard) */
+  .tv-top-row {
+    width: 100%; display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; margin: 4px 0;
+  }
+  .dial-wrapper {
+    position: relative; width: 214px; height: 214px;
+    display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer;
+  }
+  .dial-wrapper.compact { width: 132px; height: 132px; }
+  .dial-svg { width: 100%; height: 100%; overflow: visible; }
+  .dial-center {
+    position: absolute; width: 134px; height: 134px; border-radius: 50%;
+    background: radial-gradient(circle at 28% 22%, #293958 0%, #0b111f 64%, #050811 100%);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.9), 0 0 24px rgba(0, 0, 0, 0.72);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; overflow: hidden;
+  }
+  .dial-wrapper.compact .dial-center { width: 84px; height: 84px; }
+  .dial-label { font-size: 9.5px; letter-spacing: 1.3px; color: #94a3b8; font-weight: 800; }
+  .dial-value { font-size: 40px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .dial-wrapper.compact .dial-value { font-size: 26px; }
+  .dial-sub { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+  .dial-wrapper.compact .dial-sub { font-size: 9px; }
+
+  .tv-quick-col { display: flex; flex-direction: column; gap: 8px; }
+
+  /* BIG D-Pad (218px!) */
+  .tv-big-grid {
+    width: 100%; display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; align-items: center; margin: 4px 0;
+  }
+  .rocker {
+    display: flex; flex-direction: column; background: #0c111d;
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; overflow: hidden;
+  }
+  .rocker button {
+    background: transparent; border: none; color: #fff; padding: 18px 0; font-size: 18px; font-weight: 900; cursor: pointer;
+  }
+  .rocker button:active { background: rgba(245, 158, 11, 0.3); }
+  .rocker span { text-align: center; font-size: 10px; color: #94a3b8; font-weight: 800; }
+
+  .dpad-big {
+    width: 218px; height: 218px; margin: 0 auto; border-radius: 50%;
+    background: radial-gradient(circle at 50% 42%, #283858 0%, #0d1424 68%, #070b14 100%);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72), 0 0 0 5px rgba(255, 255, 255, 0.03), inset 0 2px 14px rgba(255, 255, 255, 0.09);
+    position: relative; overflow: hidden;
+  }
+  .dpad-big button {
+    position: absolute; background: transparent; border: none; color: #e2e8f0;
+    font-size: 24px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dpad-big button:active { color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+  .dpad-big .up    { top: 0; left: 48px; width: 122px; height: 68px; border-radius: 0 0 24px 24px; }
+  .dpad-big .down  { bottom: 0; left: 48px; width: 122px; height: 68px; border-radius: 24px 24px 0 0; }
+  .dpad-big .left  { left: 0; top: 48px; width: 68px; height: 122px; border-radius: 0 24px 24px 0; }
+  .dpad-big .right { right: 0; top: 48px; width: 68px; height: 122px; border-radius: 24px 0 0 24px; }
+  .dpad-big .ok {
+    top: 67px; left: 67px; width: 84px; height: 84px; border-radius: 50%;
+    background: linear-gradient(145deg, #2b3a54, #121a2a);
+    border: 2px solid rgba(251, 191, 36, 0.65); color: #fbbf24; font-size: 18px;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+  }
+
+  /* Spinning Fan Blades */
+  @keyframes spinFan { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .fan-rotor { position: absolute; width: 100px; height: 100px; opacity: 0.22; pointer-events: none; }
+  .fan-rotor.spd-1 { animation: spinFan 2.4s linear infinite; }
+  .fan-rotor.spd-2 { animation: spinFan 1.5s linear infinite; }
+  .fan-rotor.spd-3 { animation: spinFan 0.95s linear infinite; }
+  .fan-rotor.spd-4 { animation: spinFan 0.6s linear infinite; }
+  .fan-rotor.spd-5 { animation: spinFan 0.35s linear infinite; }
+
+  /* Buttons */
+  .btn-row { width: 100%; display: flex; justify-content: center; gap: 7px; margin: 5px 0; }
+  .btn {
+    background: linear-gradient(180deg, #212b40, #111726);
+    border: 1px solid rgba(255, 255, 255, 0.13); color: var(--text);
+    border-radius: 13px; padding: 10px 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+  .btn:active { transform: translateY(1px) scale(0.96); }
+  .btn.power { background: linear-gradient(180deg, #dc2626, #991b1b); border-color: rgba(248, 113, 113, 0.5); }
+  .btn.power.off { background: linear-gradient(180deg, #334155, #1e293b); border-color: rgba(255,255,255,0.12); }
+  .btn.active-cyan { border-color: #06b6d4; box-shadow: 0 0 12px rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.18); }
+  .btn.active-purple { border-color: #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.45); background: rgba(168, 85, 247, 0.18); }
+  .btn.active-amber { border-color: #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.45); color: #fde68a; background: rgba(245, 158, 11, 0.15); }
+  .btn.active-green { border-color: #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.4); color: #86efac; background: rgba(34, 197, 94, 0.16); }
+
+  .grid-4 { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 5px; }
+  .grid-3 { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 5px; }
+
+  .rpm-box {
+    width: 100%; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px; padding: 9px; margin-top: 5px;
+  }
+  .rpm-head { display: flex; justify-content: space-between; font-size: 10.5px; color: #94a3b8; font-weight: 800; margin-bottom: 6px; }
+  .rpm-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .rpm-step {
+    height: 27px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.04); color: #94a3b8; font-size: 10px; font-weight: 800; cursor: pointer;
+  }
+  .rpm-step.lit-cyan { background: linear-gradient(180deg, #06b6d4, #0284c7); color: #fff; border-color: #38bdf8; }
+  .rpm-step.lit-purple { background: linear-gradient(180deg, #a855f7, #7e22ce); color: #fff; border-color: #c084fc; }
+
+  /* Raw Button Drawer inside AC/Fan/Pad */
+  .raw-drawer {
+    width: 100%; margin-top: 8px; background: rgba(5, 8, 16, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 14px; padding: 8px;
+  }
+  .raw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 150px; overflow-y: auto; margin-top: 6px; }
+  .raw-key {
+    background: #131c2e; border: 1px solid rgba(56, 189, 248, 0.25); color: #e2e8f0;
+    border-radius: 10px; padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer; word-break: break-word;
+  }
+  .raw-key:active { background: rgba(56, 189, 248, 0.3); }
+
+  /* ==================== MY DEVICES PAGE ==================== */
+  .devices-page { display: none; flex-direction: column; gap: 12px; flex: 1; }
+  .devices-page.active { display: flex; }
+  .cockpit-page { display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .cockpit-page.hidden { display: none; }
+
+  .dev-hero {
+    background-image: var(--carbon), var(--card);
+    border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dev-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dev-hero-title { font-size: 16px; font-weight: 900; color: #fff; }
+  .add-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .add-actions { grid-template-columns: 1fr; } }
+
+  .room-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .room-chip {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .room-chip.active { background: var(--accent); color: #05070c; border-color: var(--accent); }
+
+  .device-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+  }
+  .dev-card {
+    background-image: var(--carbon), var(--card);
+    border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .dev-card-head { display: flex; align-items: center; gap: 11px; }
+  .dev-icon-box {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .dev-card-info { flex: 1; min-width: 0; }
+  .dev-card-name { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dev-card-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .dtag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+  }
+  .dtag.room { background: rgba(251, 191, 36, 0.16); color: #fcd34d; }
+  .dtag.src { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+
+  /* Log Bar */
+  .log-bar {
+    background: #05070d; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+    padding: 8px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.top-align { align-items: flex-start; padding-top: 16px; }
+  .modal {
+    width: 100%; max-width: 490px; max-height: 90vh; overflow-y: auto;
+    background: #0e1526; border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .modal h3 { margin: 0; font-size: 15.5px; display: flex; justify-content: space-between; align-items: center; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+  .field input, .field select, .field textarea {
+    background: #060912; border: 1px solid rgba(255, 255, 255, 0.18); color: #fff;
+    padding: 10px 11px; border-radius: 11px; font-size: 13.5px; outline: none; font-family: inherit;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .list-box {
+    max-height: 250px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; background: #070b14; display: flex; flex-direction: column;
+  }
+  .list-item {
+    padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .list-item:active { background: rgba(56, 189, 248, 0.18); }
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quick-chip {
+    background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.34);
+    color: #bae6fd; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .quick-chip:active { background: rgba(56, 189, 248, 0.32); }
+  .hint {
+    font-size: 11.5px; color: #94a3b8; line-height: 1.5;
+    background: rgba(255,255,255,0.04); padding: 9px 11px; border-radius: 10px;
+  }
+  .scan-box {
+    background: #060a14; border: 1.5px solid rgba(245, 158, 11, 0.45);
+    border-radius: 16px; padding: 15px; text-align: center;
+  }
+  .scan-brand-name { font-size: 20px; font-weight: 900; color: #fbbf24; margin: 6px 0; }
+  .kbd-box {
+    background: #070b16; border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Telemetry Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div id="irLed" class="ir-led"></div>
+      <span>COCKPIT IR PRO</span>
+      <small>v2.4</small>
+    </div>
+    <div class="top-actions">
+      <button class="pill kbd" onclick="openLgKeyboardModal()">⌨️ คีย์บอร์ด LG</button>
+      <button class="pill scan" onclick="openScannerModal()">🎯 สแกนหารุ่น</button>
+      <button class="pill" onclick="openSettingsModal()">⚙️ ตั้งค่า</button>
+    </div>
+  </div>
+
+  <!-- Main 2-Page Navigation -->
+  <div class="main-nav">
+    <button id="navCockpit" class="nav-tab active" onclick="switchMainPage('cockpit')">🎛️ หน้าปัดควบคุม</button>
+    <button id="navDevices" class="nav-tab" onclick="switchMainPage('devices')">📱 อุปกรณ์ของฉัน (<span id="devCountBadge">3</span>)</button>
+  </div>
+
+  <!-- ==================== PAGE 1: COCKPIT CONTROL ==================== -->
+  <div id="cockpitPage" class="cockpit-page">
+    <div class="slot-bar">
+      <div class="slot-picker">
+        <label>ซ้าย</label>
+        <select id="leftSelect" onchange="setSlotDevice('left', this.value)"></select>
+      </div>
+      <div class="slot-picker right-only">
+        <label>ขวา</label>
+        <select id="rightSelect" onchange="setSlotDevice('right', this.value)"></select>
+      </div>
+    </div>
+
+    <div class="cockpit">
+      <div class="panel-slot" data-slot="left" id="slotLeft"></div>
+      <div class="panel-slot" data-slot="right" id="slotRight"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2: MY DEVICES MANAGER ==================== -->
+  <div id="devicesPage" class="devices-page">
+    <div class="dev-hero">
+      <div class="dev-hero-top">
+        <div class="dev-hero-title">📱 จัดการอุปกรณ์ของฉัน</div>
+        <span style="font-size:11.5px; color:#94a3b8;">ตั้งชื่อ แยกห้อง หรือเลือกส่งขึ้นหน้าปัดได้เลย</span>
+      </div>
+      <div class="add-actions">
+        <button class="btn active-green" onclick="openCloudModal()">☁️ + โหลดจากคลังทุกยี่ห้อ</button>
+        <button class="btn active-amber" onclick="openScannerModal()">🎯 + สแกนหารุ่นอัตโนมัติ</button>
+        <button class="btn active-cyan" onclick="openQuickAddBuiltin()">⚡ + เพิ่มชุดมาตรฐาน</button>
+      </div>
+      <div class="room-chips" id="roomFilterBar"></div>
+    </div>
+
+    <div class="device-grid" id="myDevicesGrid"></div>
+  </div>
+
+  <!-- Status Log -->
+  <div class="log-bar" id="logBar">[BOOT] Cockpit IR Pro v2.4 พร้อมใช้งาน...</div>
+
+  <!-- MODAL 1: Cloud Flipper-IRDB & SmartIR Downloader -->
+  <div class="modal-backdrop top-align" id="cloudModal">
+    <div class="modal">
+      <h3><span>☁️ คลังรีโมททุกยี่ห้อ (SmartIR + IRDB)</span><button class="pill" onclick="closeAllModals()">✕</button></h3>
+      <div class="field">
+        <label>1. เลือกประเภทอุปกรณ์</label>
+        <select id="cloudCategory" onchange="loadCloudBrands()">
+          <option value="SmartIR_ACs">❄️ แอร์ SmartIR (ทุกยี่ห้อทั่วโลก: AUX, Daikin, Carrier, Haier ฯลฯ)</option>
+          <option value="ACs">❄️ แอร์ Flipper-IRDB (Air Conditioners)</option>
+          <option value="SmartIR_Fans">🍃 พัดลม SmartIR (Mitsubishi / Hatari ครบปุ่ม Natural)</option>
+          <option value="Fans">🌀 พัดลม Flipper-IRDB (Fans)</option>
+          <option value="TVs">📺 ทีวี (TVs)</option>
+          <option value="Cable_Boxes">📡 กล่องทีวี / Set-top Box</option>
+          <option value="Projectors">📽️ โปรเจกเตอร์</option>
+          <option value="LEDs">💡 ไฟ LED / หลอดไฟ</option>
+          <option value="Audio_and_Video_Receivers">🔊 เครื่องเสียง / Soundbar</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>2. ค้นหายี่ห้อหรือรุ่น</label>
+        <input id="cloudSearch" type="text" placeholder="พิมพ์ชื่อ เช่น AUX, Hatari, Mitsubishi, Samsung, Daikin..." oninput="filterCloudList()">
+        <div class="chip-wrap" style="margin-top:4px;">
+          <button class="quick-chip" onclick="quickFilterCloud('AUX')">AUX</button>
+          <button class="quick-chip" onclick="quickFilterCloud('Hatari')">Hatari</button>
+          <button class="quick-chip" onclick="quickFilterCloud('Mitsubishi')">Mitsubishi</button>
+          <button class="quick-chip" onclick="quickFilterCloud('Samsung')">Samsung</button>
+          <button class="quick-chip" onclick="quickFilterCloud('Daikin')">Daikin</button>
+          <button class="quick-chip" onclick="quickFilterCloud('LG')">LG</button>
+        </div>
+      </div>
+      <div id="cloudBreadcrumb" style="font-size:11.5px; color:#38bdf8; font-weight:700;">กำลังโหลดรายชื่อ...</div>
+      <div class="list-box" id="cloudList"></div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn" id="cloudBackBtn" onclick="cloudGoBack()" style="display:none;">⬅ ย้อนกลับ</button>
+        <button class="btn" onclick="loadCloudBrands()">🔄 รีเฟรช</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Save / Edit Device (Super Clear!) -->
+  <div class="modal-backdrop top-align" id="saveDeviceModal">
+    <div class="modal">
+      <h3><span id="saveModalTitle">💾 บันทึกอุปกรณ์ใหม่</span><button class="pill" onclick="closeAllModals()">✕</button></h3>
+      <div class="field">
+        <label>ชื่ออุปกรณ์ (ตั้งชื่อที่จำง่าย)</label>
+        <input id="devNameInput" type="text" placeholder="เช่น แอร์เบศรับแขก, แอร์เบศห้องครัว, พัดลมห้องนอน">
+      </div>
+      <div class="field">
+        <label>เลือกห้อง หรือพิมพ์ชื่อห้องใหม่</label>
+        <input id="devRoomInput" type="text" placeholder="เช่น ห้องรับแขก, ห้องครัว, ห้องนอน">
+        <div class="chip-wrap" style="margin-top:4px;">
+          <button class="quick-chip" onclick="setRoomInput('ห้องรับแขก')">ห้องรับแขก</button>
+          <button class="quick-chip" onclick="setRoomInput('ห้องครัว')">ห้องครัว</button>
+          <button class="quick-chip" onclick="setRoomInput('ห้องนอน')">ห้องนอน</button>
+          <button class="quick-chip" onclick="setRoomInput('ห้องทำงาน')">ห้องทำงาน</button>
+        </div>
+      </div>
+      <div class="field" id="builtinBrandField" style="display:none;">
+        <label>ประเภท & ยี่ห้อ (ชุดมาตรฐาน)</label>
+        <select id="quickTypeSelect" onchange="populateQuickBrands()" style="margin-bottom:6px;">
+          <option value="ac">❄️ แอร์ (Air Conditioner)</option>
+          <option value="tv">📺 ทีวี (Smart TV)</option>
+          <option value="fan">🌀 พัดลม (Fan)</option>
+        </select>
+        <select id="quickBrandSelect"></select>
+      </div>
+      <div class="field">
+        <label>เมื่อบันทึกแล้ว ให้แสดงบนหน้าปัดทันทีไหม?</label>
+        <select id="saveSlotAction">
+          <option value="auto">✅ เปิดขึ้นหน้าปัดให้อัตโนมัติ</option>
+          <option value="left">🎛️ วางไว้หน้าปัดฝั่งซ้าย</option>
+          <option value="right">🎛️ วางไว้หน้าปัดฝั่งขวา</option>
+          <option value="none">📱 เก็บไว้ในหน้า "อุปกรณ์ของฉัน" ก่อน</option>
+        </select>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn" onclick="closeAllModals()">ยกเลิก</button>
+        <button class="btn active-green" onclick="confirmSaveDevice()">💾 บันทึกอุปกรณ์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Auto-Scan Brand Finder -->
+  <div class="modal-backdrop top-align" id="scannerModal">
+    <div class="modal">
+      <h3><span>🎯 สแกนยิงทดสอบหายี่ห้ออัตโนมัติ</span><button class="pill" onclick="closeAllModals()">✕</button></h3>
+      <div class="field">
+        <label>เลือกประเภทอุปกรณ์ที่ต้องการจูน</label>
+        <select id="scanType" onchange="resetScanner()">
+          <option value="ac">❄️ แอร์ (Air Conditioner)</option>
+          <option value="fan">🌀 พัดลม (Fan)</option>
+          <option value="tv">📺 ทีวี (TV)</option>
+        </select>
+      </div>
+      <div class="scan-box">
+        <div style="font-size:11.5px; color:#94a3b8;">หันหัวเครื่อง HONOR Magic V3 ไปที่อุปกรณ์ แล้วกดยิงทีละชุด</div>
+        <div class="scan-brand-name" id="scanBrandLabel">Samsung (21-Byte)</div>
+        <div style="font-size:12px; color:#cbd5e1;" id="scanProgress">ชุดที่ 1 / 9</div>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn" onclick="scannerStep(-1)">◀ ก่อนหน้า</button>
+        <button class="btn active-amber" onclick="scannerFireCurrent()">⚡ ยิงทดสอบ Power</button>
+        <button class="btn" onclick="scannerStep(1)">ถัดไป ▶</button>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn" id="autoScanBtn" onclick="toggleAutoScan()">▶ ยิงอัตโนมัติ (ทุก 1.3 วิ)</button>
+        <button class="btn active-green" onclick="applyScannedBrand()">✅ ติดแล้ว! บันทึกเป็นอุปกรณ์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Clean LG Thai/EN Keyboard & Wi-Fi -->
+  <div class="modal-backdrop top-align" id="lgKeyboardModal">
+    <div class="modal">
+      <h3><span>⌨️ คีย์บอร์ด ไทย/EN สำหรับทีวี LG</span><button class="pill" onclick="closeAllModals()">✕</button></h3>
+
+      <!-- Compact Wi-Fi Status Header -->
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#070b14; padding:9px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
+        <span id="lgStatusBadge" style="font-size:12px; font-weight:800; color:#fbbf24;">📡 ยังไม่เชื่อมต่อ Wi-Fi LG</span>
+        <button class="pill" onclick="toggleWifiSetupBox()">⚙️ ตั้งค่า IP</button>
+      </div>
+
+      <!-- Collapsible Wi-Fi Setup -->
+      <div id="wifiSetupBox" class="kbd-box" style="display:none;">
+        <div style="display:flex; gap:6px;">
+          <input id="lgIpInput" type="text" placeholder="IP ทีวี เช่น 192.168.1.28" style="flex:1; background:#050810; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:9px; border-radius:10px;">
+          <select id="lgPortSelect" style="background:#050810; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:9px; border-radius:10px; font-size:12px;">
+            <option value="false">พอร์ต 3000</option>
+            <option value="true">พอร์ต 3001 (SSL)</option>
+          </select>
+        </div>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn" onclick="discoverLgTvs()">🔍 สแกนหาทีวี LG</button>
+          <button class="btn active-cyan" onclick="connectLgWifi()">⚡ เชื่อมต่อเลย</button>
+        </div>
+        <div id="discoveredTvList" class="chip-wrap"></div>
+      </div>
+
+      <!-- Fixed Top Search Input -->
+      <div class="field">
+        <label>พิมพ์ภาษาไทย หรือ English (กด Enter บนแป้นมือถือเพื่อส่งได้เลย)</label>
+        <input id="lgTextInput" type="text" placeholder="พิมพ์คำค้นหาที่นี่..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); lgSendText(true); }">
+      </div>
+
+      <div class="btn-row" style="margin:0;">
+        <button class="btn active-cyan" onclick="lgSendText(false)">📤 พิมพ์ลงช่อง</button>
+        <button class="btn active-amber" onclick="lgSendText(true)">↵ พิมพ์ + ค้นหา</button>
+      </div>
+
+      <button class="btn" style="background:linear-gradient(180deg,#7f1d1d,#450a0a); border-color:rgba(248,113,113,0.5); color:#fecaca;" onclick="lgLaunchYoutubeWithQuery()">
+        ▶ เปิด YouTube ค้นหาคำนี้ใหม่ทันที (ล้างหน้าเก่า)
+      </button>
+
+      <!-- Mini Nav inside Keyboard -->
+      <div class="grid-4">
+        <button class="btn" onclick="lgDeleteChars(1)">⌫ ลบ 1</button>
+        <button class="btn" onclick="lgClearBox()">🗑 ล้างช่อง</button>
+        <button class="btn" onclick="lgNavBtn('ENTER')">👌 OK</button>
+        <button class="btn" onclick="lgNavBtn('BACK')">↩ Back</button>
+      </div>
+      <div class="grid-4">
+        <button class="btn" onclick="lgNavBtn('LEFT')">◀</button>
+        <button class="btn" onclick="lgNavBtn('UP')">▲</button>
+        <button class="btn" onclick="lgNavBtn('DOWN')">▼</button>
+        <button class="btn" onclick="lgNavBtn('RIGHT')">▶</button>
+      </div>
+
+      <div class="field">
+        <label>คำค้นหาด่วน (แตะครั้งเดียวส่งขึ้น YouTube)</label>
+        <div class="chip-wrap" id="quickSearchChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Settings & Theme -->
+  <div class="modal-backdrop top-align" id="settingsModal">
+    <div class="modal">
+      <h3><span>⚙️ ตั้งค่า & ตกแต่งหน้าปัด</span><button class="pill" onclick="closeAllModals()">✕</button></h3>
+      <div class="field">
+        <label>🎨 ธีมหน้าปัด (Supercar Cockpit Theme)</label>
+        <select id="themeSelect">
+          <option value="gold">🏎️ Supercar Carbon-Gold (ดำ-ทอง ลายคาร์บอน)</option>
+          <option value="cyber">🌌 Obsidian Cyber HUD (น้ำเงินเข้ม-ไซเบอร์)</option>
+          <option value="emerald">💎 Emerald Titanium (เขียวมรกต-พรีเมียม)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input id="soundChk" type="checkbox" checked style="width:auto;"> เปิดเสียงคลิกหน้าปัด + สั่นตอนกด
+        </label>
+      </div>
+      <div class="field">
+        <label>ทดสอบยิง Pronto Hex / Raw Microseconds โดยตรง</label>
+        <textarea id="rawTestInput" rows="2" placeholder="วางโค้ด Pronto Hex (0000 006D ...) หรือ Raw ตัวเลข"></textarea>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn" onclick="testCustomRaw()">⚡ ยิงโค้ดทดสอบ</button>
+        <button class="btn active-green" onclick="saveSettings()">💾 บันทึกตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==================== BUILT-IN DATABASES ====================
+const TV_BRANDS = {
+  lg: { name: 'LG (NEC)', proto: 'NEC', keys: {
+    POWER:'20DF10EF', MUTE:'20DF906F', SOURCE:'20DFD02F', VOL_UP:'20DF40BF', VOL_DOWN:'20DFC03F',
+    CH_UP:'20DF00FF', CH_DOWN:'20DF807F', UP:'20DF02FD', DOWN:'20DF827D', LEFT:'20DFE01F',
+    RIGHT:'20DF609F', OK:'20DF22DD', BACK:'20DF14EB', HOME:'20DF3EC1', YOUTUBE:'20DF6A95', NETFLIX:'20DF6A95'
+  }},
+  samsung: { name: 'Samsung TV', proto: 'SAMSUNG32', keys: {
+    POWER:'E0E040BF', MUTE:'E0E0F00F', SOURCE:'E0E0807F', VOL_UP:'E0E0E01F', VOL_DOWN:'E0E0D02F',
+    CH_UP:'E0E048B7', CH_DOWN:'E0E008F7', UP:'E0E006F9', DOWN:'E0E08679', LEFT:'E0E0A659',
+    RIGHT:'E0E046B9', OK:'E0E016E9', BACK:'E0E01AE5', HOME:'E0E09E61', YOUTUBE:'E0E09E61', NETFLIX:'E0E09E61'
+  }},
+  sony: { name: 'Sony (SIRC)', proto: 'SONY', addr: 1, bits: 12, keys: {
+    POWER:21, MUTE:20, SOURCE:37, VOL_UP:18, VOL_DOWN:19, CH_UP:16, CH_DOWN:17,
+    UP:116, DOWN:117, LEFT:52, RIGHT:51, OK:101, BACK:99, HOME:96, YOUTUBE:96, NETFLIX:96
+  }},
+  tcl: { name: 'TCL / Hisense', proto: 'NEC', keys: {
+    POWER:'00F740BF', MUTE:'00F700FF', SOURCE:'00F720DF', VOL_UP:'00F7A05F', VOL_DOWN:'00F7609F',
+    CH_UP:'00F7E01F', CH_DOWN:'00F710EF', UP:'00F7D02F', DOWN:'00F730CF', LEFT:'00F7B04F',
+    RIGHT:'00F7708F', OK:'00F7F00F', BACK:'00F7906F', HOME:'00F750AF', YOUTUBE:'00F750AF', NETFLIX:'00F750AF'
+  }},
+  toshiba: { name: 'Toshiba', proto: 'NEC', keys: {
+    POWER:'02FD48B7', MUTE:'02FD08F7', SOURCE:'02FDF00F', VOL_UP:'02FD58A7', VOL_DOWN:'02FD7887',
+    CH_UP:'02FDD827', CH_DOWN:'02FDF807', UP:'02FD7C83', DOWN:'02FDFC03', LEFT:'02FDFA05',
+    RIGHT:'02FDDA25', OK:'02FD847B', BACK:'02FD28D7', HOME:'02FD40BF'
+  }},
+  xiaomi: { name: 'Xiaomi / Mi TV', proto: 'NEC', keys: {
+    POWER:'00FF00FF', MUTE:'00FF807F', SOURCE:'00FF40BF', VOL_UP:'00FF50AF', VOL_DOWN:'00FFD02F',
+    CH_UP:'00FF609F', CH_DOWN:'00FFE01F', UP:'00FFA05F', DOWN:'00FF20DF', LEFT:'00FF10EF',
+    RIGHT:'00FF906F', OK:'00FF30CF', BACK:'00FFB04F', HOME:'00FF708F'
+  }},
+  sharp: { name: 'Sharp Aquos', proto: 'NEC', keys: {
+    POWER:'41A216E9', MUTE:'41A21CE3', SOURCE:'41A212ED', VOL_UP:'41A214EB', VOL_DOWN:'41A215EA',
+    CH_UP:'41A211EE', CH_DOWN:'41A210EF', UP:'41A257A8', DOWN:'41A258A7', LEFT:'41A259A6',
+    RIGHT:'41A25AA5', OK:'41A252AD', BACK:'41A2E41B', HOME:'41A250AF'
+  }}
+};
+
+const AC_BRANDS = {
+  aux: 'AUX Air Conditioner',
+  samsung21: 'Samsung (21-Byte รุ่นใหม่)',
+  samsung14: 'Samsung (14-Byte มาตรฐาน)',
+  daikin: 'Daikin (ไดกิ้น)',
+  mitsubishi: 'Mitsubishi Electric',
+  lg: 'LG Air Conditioner',
+  midea: 'Midea / Carrier / Toshiba',
+  gree: 'Gree / Haier / TCL',
+  panasonic: 'Panasonic Air',
+  sharp: 'Sharp Plasmacluster'
+};
+
+const FAN_BRANDS = {
+  hatari: { name: 'Hatari (ชุดมาตรฐาน)', proto: 'NEC', keys: { POWER:'00FF40BF', SPEED:'00FF807F', SWING:'00FFC03F', TIMER:'00FF20DF', MODE:'00FFA05F' }},
+  mitsubishi: { name: 'Mitsubishi Fan', proto: 'NEC', keys: { POWER:'10EF807F', SPEED:'10EF40BF', SWING:'10EFC03F', TIMER:'10EF20DF', MODE:'10EFA05F' }},
+  sharp: { name: 'Sharp Fan', proto: 'NEC', keys: { POWER:'40BF00FF', SPEED:'40BF807F', SWING:'40BF40BF', TIMER:'40BFC03F', MODE:'40BF20DF' }},
+  xiaomi: { name: 'Xiaomi / Mi Fan', proto: 'NEC', keys: { POWER:'01FE48B7', SPEED:'01FE58A7', SWING:'01FE7887', TIMER:'01FE807F', MODE:'01FE40BF' }},
+  kdk: { name: 'KDK / Panasonic Fan', proto: 'NEC', keys: { POWER:'02FD48B7', SPEED:'02FD28D7', SWING:'02FDA857', TIMER:'02FD6897', MODE:'02FDE817' }}
+};
+
+const ARC_LEN = 494.8;
+const fanNames = ['AUTO', 'LOW', 'MED', 'HIGH', 'TURBO'];
+
+function defaultDevices() {
+  return [
+    { id:'dev_tv_1', name:'ทีวี LG ห้องรับแขก', room:'ห้องรับแขก', type:'tv', source:'builtin', brand:'lg', power:true, vol:20, muted:false },
+    { id:'dev_ac_1', name:'แอร์ Samsung ห้องรับแขก', room:'ห้องรับแขก', type:'ac', source:'builtin', brand:'samsung21', power:true, temp:24, mode:'COOL', fan:2, swing:true },
+    { id:'dev_fan_1', name:'พัดลม Hatari', room:'ห้องรับแขก', type:'fan', source:'builtin', brand:'hatari', power:true, speed:2, swing:true, fanMode:'NORMAL' }
+  ];
+}
+
+function loadDevices() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('cir_v23_devices') || 'null');
+    if (Array.isArray(raw) && raw.length) return raw;
+  } catch (_) {}
+  return defaultDevices();
+}
+
+const state = {
+  mainPage: 'cockpit',
+  devices: loadDevices(),
+  roomFilter: 'ทั้งหมด',
+  leftId: localStorage.getItem('cir_v23_left') || 'dev_tv_1',
+  rightId: localStorage.getItem('cir_v23_right') || 'dev_ac_1',
+  theme: localStorage.getItem('cir_v23_theme') || 'gold',
+  sound: localStorage.getItem('cir_v23_sound') !== 'false',
+  lgIp: localStorage.getItem('cir_v23_lg_ip') || '',
+  lgUseSsl: localStorage.getItem('cir_v23_lg_ssl') === 'true',
+  lgKey: localStorage.getItem('cir_v23_lg_key') || '',
+  lgConnected: false,
+  quickSearches: JSON.parse(localStorage.getItem('cir_v23_searches') || '["หนังจีน","ข่าววันนี้","เพลงเพราะๆ ฟังสบาย","กอล์ฟ PGA","สารคดี 4K"]'),
+  openDrawers: {},
+  pendingDeleteId: null
+};
+
+let audioCtx = null;
+
+function persistDevices() {
+  localStorage.setItem('cir_v23_devices', JSON.stringify(state.devices));
+  document.getElementById('devCountBadge').textContent = state.devices.length;
+}
+
+function getDevice(id) {
+  return state.devices.find(d => d.id === id) || state.devices[0];
+}
+
+function applyTheme() {
+  document.body.classList.remove('theme-cyber', 'theme-emerald');
+  if (state.theme === 'cyber') document.body.classList.add('theme-cyber');
+  if (state.theme === 'emerald') document.body.classList.add('theme-emerald');
+}
+
+function hasNativeIR() {
+  return !!(window.AndroidIR && window.AndroidIR.hasIrEmitter && window.AndroidIR.hasIrEmitter());
+}
+
+function flashLed(isWifi = false) {
+  const led = document.getElementById('irLed');
+  led.classList.add('firing');
+  setTimeout(() => {
+    led.classList.remove('firing');
+    led.classList.toggle('wifi', state.lgConnected);
+  }, 150);
+}
+
+function haptic(pitch = 680, ms = 12) {
+  if (!state.sound) return;
+  if (window.AndroidIR && window.AndroidIR.vibrateTick) window.AndroidIR.vibrateTick(ms);
+  else if (navigator.vibrate) navigator.vibrate(ms);
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.022);
+    g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.022);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.024);
+  } catch (_) {}
+}
+
+function logCmd(msg) {
+  const t = new Date().toLocaleTimeString('th-TH', { hour12: false });
+  document.getElementById('logBar').textContent = `[${t}] ${msg}`;
+}
+
+// ==================== MAIN PAGE SWITCHER ====================
+function switchMainPage(page) {
+  haptic(760, 10);
+  state.mainPage = page;
+  document.getElementById('navCockpit').classList.toggle('active', page === 'cockpit');
+  document.getElementById('navDevices').classList.toggle('active', page === 'devices');
+  document.getElementById('cockpitPage').classList.toggle('hidden', page !== 'cockpit');
+  document.getElementById('devicesPage').classList.toggle('active', page === 'devices');
+  if (page === 'devices') renderMyDevicesPage();
+  else renderCockpit();
+}
+
+function setSlotDevice(side, devId) {
+  haptic(720, 10);
+  if (side === 'left') { state.leftId = devId; localStorage.setItem('cir_v23_left', devId); }
+  else { state.rightId = devId; localStorage.setItem('cir_v23_right', devId); }
+  renderCockpit();
+}
+
+function sendDeviceToSlot(devId, side) {
+  setSlotDevice(side, devId);
+  switchMainPage('cockpit');
+  const d = getDevice(devId);
+  logCmd(`✅ เปิด "${d.name}" บนหน้าปัดฝั่ง${side === 'left' ? 'ซ้าย' : 'ขวา'}แล้ว`);
+}
+
+// ==================== PAGE 2: MY DEVICES RENDERER ====================
+function renderMyDevicesPage() {
+  const rooms = ['ทั้งหมด', ...Array.from(new Set(state.devices.map(d => d.room || 'ทั่วไป')))];
+  if (!rooms.includes(state.roomFilter)) state.roomFilter = 'ทั้งหมด';
+
+  document.getElementById('roomFilterBar').innerHTML = rooms.map(r =>
+    `<button class="room-chip ${state.roomFilter === r ? 'active' : ''}" onclick="setRoomFilter('${escapeJs(r)}')">${r === 'ทั้งหมด' ? '🏠 ทั้งหมด' : '📍 ' + escapeHtml(r)}</button>`
+  ).join('');
+
+  const filtered = state.roomFilter === 'ทั้งหมด' ? state.devices : state.devices.filter(d => (d.room || 'ทั่วไป') === state.roomFilter);
+  const grid = document.getElementById('myDevicesGrid');
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="hint" style="text-align:center; padding:24px;">ยังไม่มีอุปกรณ์ในห้องนี้ กดปุ่มเพิ่มอุปกรณ์ด้านบนได้เลยครับ</div>`;
+    return;
+  }
+
+  const iconMap = { tv: '📺', ac: '❄️', fan: '🌀', pad: '📡' };
+  const isWide = window.innerWidth > 680;
+
+  grid.innerHTML = filtered.map(d => {
+    const srcTag = d.source === 'smartir_ac'
+      ? `☁️ แอร์ SmartIR (${d.brand})`
+      : (d.source === 'irdb' ? `☁️ โหลดจากคลัง (${(d.buttons || []).length} ปุ่ม)` : `⚡ ชุดมาตรฐาน (${d.brand})`);
+    const isDel = state.pendingDeleteId === d.id;
+    return `
+    <div class="dev-card">
+      <div class="dev-card-head">
+        <div class="dev-icon-box">${iconMap[d.type] || '📡'}</div>
+        <div class="dev-card-info">
+          <div class="dev-card-name">${escapeHtml(d.name)}</div>
+          <div class="dev-card-tags">
+            <span class="dtag room">📍 ${escapeHtml(d.room || 'ทั่วไป')}</span>
+            <span class="dtag src">${escapeHtml(srcTag)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        ${isWide
+          ? `<button class="btn active-amber" onclick="sendDeviceToSlot('${d.id}','left')">🎛️ เปิดซ้าย</button>
+             <button class="btn active-cyan" onclick="sendDeviceToSlot('${d.id}','right')">🎛️ เปิดขวา</button>`
+          : `<button class="btn active-amber" onclick="sendDeviceToSlot('${d.id}','left')">🎛️ เปิดควบคุมเลย</button>`
+        }
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn" onclick="openEditDevice('${d.id}')">✏️ แก้ชื่อ / ย้ายห้อง</button>
+        ${isDel
+          ? `<button class="btn power" onclick="confirmDeleteDevice('${d.id}')">⚠️ ยืนยันลบ?</button>`
+          : `<button class="btn" style="color:#fca5a5;" onclick="askDeleteDevice('${d.id}')">🗑️ ลบ</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setRoomFilter(r) {
+  state.roomFilter = r;
+  state.pendingDeleteId = null;
+  renderMyDevicesPage();
+}
+
+function askDeleteDevice(id) {
+  if (state.devices.length <= 1) return logCmd('⚠️ ต้องมีอุปกรณ์อย่างน้อย 1 ชิ้นในแอป');
+  state.pendingDeleteId = id;
+  renderMyDevicesPage();
+}
+
+function confirmDeleteDevice(id) {
+  state.devices = state.devices.filter(d => d.id !== id);
+  state.pendingDeleteId = null;
+  if (!state.devices.find(d => d.id === state.leftId)) state.leftId = state.devices[0].id;
+  if (!state.devices.find(d => d.id === state.rightId)) state.rightId = (state.devices[1] || state.devices[0]).id;
+  persistDevices();
+  renderMyDevicesPage();
+  logCmd('🗑️ ลบอุปกรณ์เรียบร้อยแล้ว');
+}
+
+// ==================== PAGE 1: COCKPIT RENDERER ====================
+function renderCockpit() {
+  if (!state.devices.find(d => d.id === state.leftId)) state.leftId = state.devices[0].id;
+  if (!state.devices.find(d => d.id === state.rightId)) state.rightId = (state.devices[1] || state.devices[0]).id;
+
+  const iconMap = { tv: '📺', ac: '❄️', fan: '🌀', pad: '📡' };
+  const opts = state.devices.map(d =>
+    `<option value="${d.id}">${iconMap[d.type] || '📡'} ${escapeHtml(d.name)} (${escapeHtml(d.room || 'ทั่วไป')})</option>`
+  ).join('');
+
+  const lSel = document.getElementById('leftSelect');
+  const rSel = document.getElementById('rightSelect');
+  lSel.innerHTML = opts; lSel.value = state.leftId;
+  rSel.innerHTML = opts; rSel.value = state.rightId;
+
+  renderSlot('slotLeft', getDevice(state.leftId), 'L');
+  renderSlot('slotRight', getDevice(state.rightId), 'R');
+}
+
+function renderSlot(containerId, dev, s) {
+  const el = document.getElementById(containerId);
+  if (dev.type === 'tv') {
+    el.innerHTML = buildTvHtml(dev, s);
+    updateTvVisuals(dev, s);
+    bindRotaryDial(`tvDial_${s}`, (ratio) => {
+      const vol = Math.round(ratio * 100);
+      if (vol !== dev.vol) {
+        const dir = vol > dev.vol ? 'VOL_UP' : 'VOL_DOWN';
+        dev.vol = vol; dev.muted = false;
+        haptic(450 + vol * 5, 10);
+        syncVisibleVisuals();
+        debouncedTvVol(dev.id, dir, vol);
+      }
+    });
+  } else if (dev.type === 'ac') {
+    el.innerHTML = buildAcHtml(dev, s);
+    updateAcVisuals(dev, s);
+    bindRotaryDial(`acDial_${s}`, (ratio) => {
+      const temp = Math.round(16 + ratio * 14);
+      if (temp !== dev.temp) {
+        dev.power = true; dev.temp = temp;
+        haptic(500 + (30 - temp) * 26, 12);
+        syncVisibleVisuals();
+        debouncedAcFire(dev.id);
+      }
+    });
+  } else if (dev.type === 'fan') {
+    el.innerHTML = buildFanHtml(dev, s);
+    updateFanVisuals(dev, s);
+    bindRotaryDial(`fanDial_${s}`, (ratio) => {
+      const spd = Math.round(ratio * 5);
+      if (spd !== dev.speed) {
+        dev.speed = spd; dev.power = spd > 0;
+        haptic(480 + spd * 110, 12);
+        syncVisibleVisuals();
+        debouncedFanFire(dev.id, spd === 0 ? 'POWER' : 'SPEED');
+      }
+    });
+  } else {
+    el.innerHTML = buildPadHtml(dev, s);
+  }
+}
+
+function syncVisibleVisuals() {
+  const l = getDevice(state.leftId), r = getDevice(state.rightId);
+  if (l.type === 'tv') updateTvVisuals(l, 'L');
+  else if (l.type === 'ac') updateAcVisuals(l, 'L');
+  else if (l.type === 'fan') updateFanVisuals(l, 'L');
+  if (r.type === 'tv') updateTvVisuals(r, 'R');
+  else if (r.type === 'ac') updateAcVisuals(r, 'R');
+  else if (r.type === 'fan') updateFanVisuals(r, 'R');
+}
+
+function buildTvHtml(dev, s) {
+  const brandHtml = dev.source === 'builtin'
+    ? `<select class="brand-select" onchange="changeDevBrand('${dev.id}', this.value)">${Object.entries(TV_BRANDS).map(([k, v]) => `<option value="${k}" ${dev.brand === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select>`
+    : `<span class="dtag src">IRDB</span>`;
+  const wifiTag = state.lgConnected ? `<span class="wifi-badge">📡 Wi-Fi ไม่ต้องเล็ง</span>` : `<span class="dtag">IR Blaster</span>`;
+  return `
+  <section class="card rim-tv">
+    <div class="card-header">
+      <div class="dev-meta">
+        <span class="card-title">📺 ${escapeHtml(dev.name)}</span>
+        <span class="room-sub">📍 ${escapeHtml(dev.room || 'ทั่วไป')} ${wifiTag}</span>
+      </div>
+      ${brandHtml}
+    </div>
+
+    <div class="tv-top-row">
+      <div class="dial-wrapper compact" id="tvDial_${s}">
+        <svg class="dial-svg" viewBox="0 0 260 260">
+          <defs><linearGradient id="tvG_${s}" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs>
+          <circle cx="130" cy="130" r="105" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="16" stroke-linecap="round" stroke-dasharray="494.8 660" transform="rotate(135 130 130)"/>
+          <circle id="tvArc_${s}" cx="130" cy="130" r="105" fill="none" stroke="url(#tvG_${s})" stroke-width="16" stroke-linecap="round" stroke-dasharray="120 660" transform="rotate(135 130 130)"/>
+          <circle id="tvKnob_${s}" cx="130" cy="25" r="11" fill="#fff" stroke="#f59e0b" stroke-width="4"/>
+        </svg>
+        <div class="dial-center">
+          <span class="dial-label">VOL</span>
+          <span class="dial-value" id="tvVolVal_${s}" style="color:#fbbf24;">${dev.vol}</span>
+          <span class="dial-sub" id="tvPwrLbl_${s}" style="color:#4ade80;">ON</span>
+        </div>
+      </div>
+
+      <div class="tv-quick-col">
+        <button id="tvPwrBtn_${s}" class="btn power" onclick="tvCommand('${dev.id}','POWER')">⏻ Power</button>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn" onclick="tvCommand('${dev.id}','MUTE')">🔇 Mute</button>
+          <button class="btn active-cyan" onclick="openLgKeyboardModal()">⌨️ ไทย/EN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tv-big-grid">
+      <div class="rocker">
+        <button onclick="stepTvVol('${dev.id}', 1)">+</button>
+        <span>VOL</span>
+        <button onclick="stepTvVol('${dev.id}', -1)">−</button>
+      </div>
+      <div class="dpad-big">
+        <button class="up" onclick="tvCommand('${dev.id}','UP')">▲</button>
+        <button class="down" onclick="tvCommand('${dev.id}','DOWN')">▼</button>
+        <button class="left" onclick="tvCommand('${dev.id}','LEFT')">◀</button>
+        <button class="right" onclick="tvCommand('${dev.id}','RIGHT')">▶</button>
+        <button class="ok" onclick="tvCommand('${dev.id}','OK')">OK</button>
+      </div>
+      <div class="rocker">
+        <button onclick="tvCommand('${dev.id}','CH_UP')">▲</button>
+        <span>CH</span>
+        <button onclick="tvCommand('${dev.id}','CH_DOWN')">▼</button>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <button class="btn" onclick="tvCommand('${dev.id}','BACK')">↩ Back</button>
+      <button class="btn" onclick="tvCommand('${dev.id}','HOME')">⌂ Home</button>
+      <button class="btn" style="color:#fca5a5" onclick="tvCommand('${dev.id}','YOUTUBE')">▶ YT</button>
+      <button class="btn" onclick="tvCommand('${dev.id}','SOURCE')">🔌 Input</button>
+    </div>
+  </section>`;
+}
+
+function buildAcHtml(dev, s) {
+  const brandHtml = dev.source === 'builtin'
+    ? `<select class="brand-select" onchange="changeDevBrand('${dev.id}', this.value)">${Object.entries(AC_BRANDS).map(([k, v]) => `<option value="${k}" ${dev.brand === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`
+    : (dev.source === 'smartir_ac' ? `<span class="dtag src">☁️ SmartIR AC</span>` : `<span class="dtag src">☁️ ${(dev.buttons || []).length} ปุ่ม</span>`);
+  const drawerOpen = !!state.openDrawers[dev.id];
+  const rawDrawer = dev.source === 'irdb' && (dev.buttons || []).length ? `
+    <div class="raw-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:#7dd3fc; font-weight:700;">ปุ่มต้นฉบับในไฟล์ (${dev.buttons.length})</span>
+        <button class="pill" onclick="toggleDrawer('${dev.id}')">${drawerOpen ? 'ซ่อน ▲' : 'เปิดดูปุ่มทั้งหมด ▼'}</button>
+      </div>
+      ${drawerOpen ? `<div class="raw-grid">${dev.buttons.map((b, i) => `<button class="raw-key" onclick="fireDeviceRawBtn('${dev.id}', ${i})">${escapeHtml(b.name)}</button>`).join('')}</div>` : ''}
+    </div>` : '';
+
+  return `
+  <section class="card rim-ac">
+    <div class="card-header">
+      <div class="dev-meta">
+        <span class="card-title">❄️ ${escapeHtml(dev.name)}</span>
+        <span class="room-sub">📍 ${escapeHtml(dev.room || 'ทั่วไป')}</span>
+      </div>
+      ${brandHtml}
+    </div>
+    <div class="dial-wrapper" id="acDial_${s}">
+      <svg class="dial-svg" viewBox="0 0 260 260">
+        <circle cx="130" cy="130" r="105" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round" stroke-dasharray="494.8 660" transform="rotate(135 130 130)"/>
+        <circle id="acArc_${s}" cx="130" cy="130" r="105" fill="none" stroke="#06b6d4" stroke-width="14" stroke-linecap="round" stroke-dasharray="220 660" transform="rotate(135 130 130)"/>
+        <circle id="acKnob_${s}" cx="130" cy="25" r="10" fill="#fff" stroke="#06b6d4" stroke-width="4"/>
+      </svg>
+      <div class="dial-center">
+        <span class="dial-label">TARGET TEMP</span>
+        <span class="dial-value" id="acTempVal_${s}" style="color:#38bdf8;">${dev.temp}°</span>
+        <span class="dial-sub" id="acModeLbl_${s}" style="color:#38bdf8;">COOL</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="stepAcTemp('${dev.id}', -1)">− 1°C</button>
+      <button id="acPwrBtn_${s}" class="btn power" onclick="toggleAcPower('${dev.id}')">⏻ ON</button>
+      <button class="btn" onclick="stepAcTemp('${dev.id}', 1)">+ 1°C</button>
+    </div>
+    <div class="grid-4">
+      <button class="btn" id="acM_COOL_${s}" onclick="setAcMode('${dev.id}','COOL')">❄️ Cool</button>
+      <button class="btn" id="acM_DRY_${s}" onclick="setAcMode('${dev.id}','DRY')">💧 Dry</button>
+      <button class="btn" id="acM_FAN_${s}" onclick="setAcMode('${dev.id}','FAN')">🌀 Fan</button>
+      <button class="btn" id="acM_AUTO_${s}" onclick="setAcMode('${dev.id}','AUTO')">⚡ Auto</button>
+    </div>
+    <div class="rpm-box">
+      <div class="rpm-head"><span>FAN SPEED</span><span id="acFanLbl_${s}" style="color:#38bdf8;">MED</span></div>
+      <div class="rpm-bars" id="acFanBars_${s}">
+        <button class="rpm-step" onclick="setAcFan('${dev.id}',0)">AUTO</button>
+        <button class="rpm-step" onclick="setAcFan('${dev.id}',1)">LOW</button>
+        <button class="rpm-step" onclick="setAcFan('${dev.id}',2)">MED</button>
+        <button class="rpm-step" onclick="setAcFan('${dev.id}',3)">HIGH</button>
+        <button class="rpm-step" onclick="setAcFan('${dev.id}',4)">TURBO</button>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-bottom:0;">
+      <button id="acSwingBtn_${s}" class="btn" onclick="toggleAcSwing('${dev.id}')">↕ Swing</button>
+      <button class="btn" onclick="fireAcIr('${dev.id}','SYNC')">📡 ยิงซ้ำ</button>
+    </div>
+    ${rawDrawer}
+  </section>`;
+}
+
+function buildFanHtml(dev, s) {
+  const brandHtml = dev.source === 'builtin'
+    ? `<select class="brand-select" onchange="changeDevBrand('${dev.id}', this.value)">${Object.entries(FAN_BRANDS).map(([k, v]) => `<option value="${k}" ${dev.brand === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select>`
+    : `<span class="dtag src">☁️ ${(dev.buttons || []).length} ปุ่ม</span>`;
+  const drawerOpen = !!state.openDrawers[dev.id];
+  const rawDrawer = dev.source === 'irdb' && (dev.buttons || []).length ? `
+    <div class="raw-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:#c084fc; font-weight:700;">ปุ่มต้นฉบับ (${dev.buttons.length})</span>
+        <button class="pill" onclick="toggleDrawer('${dev.id}')">${drawerOpen ? 'ซ่อน ▲' : 'เปิดดูปุ่ม ▼'}</button>
+      </div>
+      ${drawerOpen ? `<div class="raw-grid">${dev.buttons.map((b, i) => `<button class="raw-key" onclick="fireDeviceRawBtn('${dev.id}', ${i})">${escapeHtml(b.name)}</button>`).join('')}</div>` : ''}
+    </div>` : '';
+
+  return `
+  <section class="card rim-fan">
+    <div class="card-header">
+      <div class="dev-meta">
+        <span class="card-title">🌀 ${escapeHtml(dev.name)}</span>
+        <span class="room-sub">📍 ${escapeHtml(dev.room || 'ทั่วไป')}</span>
+      </div>
+      ${brandHtml}
+    </div>
+    <div class="dial-wrapper" id="fanDial_${s}">
+      <svg class="dial-svg" viewBox="0 0 260 260">
+        <defs><linearGradient id="fanG_${s}" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+        <circle cx="130" cy="130" r="105" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round" stroke-dasharray="494.8 660" transform="rotate(135 130 130)"/>
+        <circle id="fanArc_${s}" cx="130" cy="130" r="105" fill="none" stroke="url(#fanG_${s})" stroke-width="14" stroke-linecap="round" stroke-dasharray="200 660" transform="rotate(135 130 130)"/>
+        <circle id="fanKnob_${s}" cx="130" cy="25" r="10" fill="#fff" stroke="#a855f7" stroke-width="4"/>
+      </svg>
+      <div class="dial-center">
+        <svg id="fanRotor_${s}" class="fan-rotor" viewBox="0 0 100 100">
+          <path d="M50,50 C50,20 75,10 68,38 C64,46 56,50 50,50 Z" fill="#c084fc"/>
+          <path d="M50,50 C80,50 90,75 62,68 C54,64 50,56 50,50 Z" fill="#38bdf8"/>
+          <path d="M50,50 C50,80 25,90 32,62 C36,54 44,50 50,50 Z" fill="#c084fc"/>
+          <path d="M50,50 C20,50 10,25 38,32 C46,36 50,44 50,50 Z" fill="#38bdf8"/>
+        </svg>
+        <span class="dial-label">FAN LEVEL</span>
+        <span class="dial-value" id="fanSpdVal_${s}" style="color:#c084fc;">${dev.speed}</span>
+        <span class="dial-sub" id="fanSubLbl_${s}" style="color:#c084fc;">SWING</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="stepFanSpeed('${dev.id}', -1)">− แรงลม</button>
+      <button id="fanPwrBtn_${s}" class="btn power" onclick="toggleFanPower('${dev.id}')">⏻ ON</button>
+      <button class="btn" onclick="stepFanSpeed('${dev.id}', 1)">+ แรงลม</button>
+    </div>
+    <div class="rpm-box">
+      <div class="rpm-head"><span>SPEED</span><span id="fanSpdTag_${s}" style="color:#c084fc;">LV ${dev.speed}</span></div>
+      <div class="rpm-bars" id="fanBars_${s}">
+        <button class="rpm-step" onclick="setFanLevel('${dev.id}',1)">1</button>
+        <button class="rpm-step" onclick="setFanLevel('${dev.id}',2)">2</button>
+        <button class="rpm-step" onclick="setFanLevel('${dev.id}',3)">3</button>
+        <button class="rpm-step" onclick="setFanLevel('${dev.id}',4)">4</button>
+        <button class="rpm-step" onclick="setFanLevel('${dev.id}',5)">MAX</button>
+      </div>
+    </div>
+    <div class="grid-3">
+      <button id="fanSwingBtn_${s}" class="btn" onclick="fanAction('${dev.id}','SWING')">↔ ส่าย</button>
+      <button class="btn" onclick="fanAction('${dev.id}','MODE')">🍃 Natural</button>
+      <button class="btn" onclick="fanAction('${dev.id}','TIMER')">⏱ ตั้งเวลา</button>
+    </div>
+    ${rawDrawer}
+  </section>`;
+}
+
+function buildPadHtml(dev, s) {
+  const btns = dev.buttons || [];
+  return `
+  <section class="card rim-pad" style="justify-content:flex-start; gap:10px;">
+    <div class="card-header">
+      <div class="dev-meta">
+        <span class="card-title">📡 ${escapeHtml(dev.name)}</span>
+        <span class="room-sub">📍 ${escapeHtml(dev.room || 'ทั่วไป')} • ${btns.length} ปุ่ม</span>
+      </div>
+    </div>
+    <div class="raw-grid" style="width:100%; max-height:420px; margin-top:0;">
+      ${btns.map((b, i) => `<button class="raw-key" style="padding:13px 6px;" onclick="fireDeviceRawBtn('${dev.id}', ${i})">${escapeHtml(b.name)}</button>`).join('')}
+    </div>
+  </section>`;
+}
+
+function toggleDrawer(devId) {
+  state.openDrawers[devId] = !state.openDrawers[devId];
+  renderCockpit();
+}
+
+// ==================== DIAL VISUALS & GEOMETRY ====================
+function setArcAndKnob(arcId, knobId, ratio) {
+  const arc = document.getElementById(arcId), knob = document.getElementById(knobId);
+  if (!arc || !knob) return;
+  const r = Math.max(0, Math.min(1, ratio));
+  arc.setAttribute('stroke-dasharray', `${(r * ARC_LEN).toFixed(1)} 660`);
+  const rad = ((-135 + r * 270) - 90) * Math.PI / 180;
+  knob.setAttribute('cx', (130 + 105 * Math.cos(rad)).toFixed(1));
+  knob.setAttribute('cy', (130 + 105 * Math.sin(rad)).toFixed(1));
+}
+
+function bindRotaryDial(elId, onRatioChange) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  let dragging = false;
+  function handle(e) {
+    const rect = el.getBoundingClientRect();
+    let angle = Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2)) * (180 / Math.PI) + 90;
+    if (angle > 180) angle -= 360;
+    onRatioChange((Math.max(-135, Math.min(135, angle)) + 135) / 270);
+  }
+  el.addEventListener('pointerdown', (e) => { dragging = true; el.setPointerCapture(e.pointerId); handle(e); });
+  el.addEventListener('pointermove', (e) => { if (dragging) handle(e); });
+  el.addEventListener('pointerup', () => { dragging = false; });
+  el.addEventListener('pointercancel', () => { dragging = false; });
+}
+
+function updateTvVisuals(dev, s) {
+  setArcAndKnob(`tvArc_${s}`, `tvKnob_${s}`, dev.vol / 100);
+  const v = document.getElementById(`tvVolVal_${s}`);
+  if (!v) return;
+  v.textContent = dev.muted ? 'MUTE' : dev.vol;
+  document.getElementById(`tvPwrLbl_${s}`).textContent = dev.power ? (state.lgConnected ? 'Wi-Fi' : 'IR') : 'OFF';
+  document.getElementById(`tvPwrBtn_${s}`).classList.toggle('off', !dev.power);
+}
+
+function updateAcVisuals(dev, s) {
+  setArcAndKnob(`acArc_${s}`, `acKnob_${s}`, (dev.temp - 16) / 14);
+  const arc = document.getElementById(`acArc_${s}`);
+  if (!arc) return;
+  let color = dev.temp <= 20 ? '#3b82f6' : (dev.temp <= 24 ? '#06b6d4' : (dev.temp <= 26 ? '#10b981' : '#f59e0b'));
+  if (!dev.power) color = '#475569';
+  arc.setAttribute('stroke', color);
+  document.getElementById(`acKnob_${s}`).setAttribute('stroke', color);
+  const val = document.getElementById(`acTempVal_${s}`);
+  val.textContent = dev.power ? `${dev.temp}°` : 'OFF';
+  val.style.color = color;
+  const lbl = document.getElementById(`acModeLbl_${s}`);
+  lbl.textContent = dev.power ? `${dev.mode} • SWING ${dev.swing ? 'ON' : 'OFF'}` : 'STANDBY';
+  lbl.style.color = color;
+  const pBtn = document.getElementById(`acPwrBtn_${s}`);
+  pBtn.textContent = dev.power ? '⏻ ON' : '⏻ OFF';
+  pBtn.classList.toggle('off', !dev.power);
+  ['COOL','DRY','FAN','AUTO'].forEach(m => {
+    const mb = document.getElementById(`acM_${m}_${s}`);
+    if (mb) mb.classList.toggle('active-cyan', dev.power && dev.mode === m);
+  });
+  document.querySelectorAll(`#acFanBars_${s} .rpm-step`).forEach((b, i) => b.classList.toggle('lit-cyan', dev.power && i <= dev.fan));
+  document.getElementById(`acFanLbl_${s}`).textContent = fanNames[dev.fan];
+  const sw = document.getElementById(`acSwingBtn_${s}`);
+  sw.textContent = `↕ Swing: ${dev.swing ? 'ON' : 'OFF'}`;
+  sw.classList.toggle('active-cyan', dev.power && dev.swing);
+}
+
+function updateFanVisuals(dev, s) {
+  setArcAndKnob(`fanArc_${s}`, `fanKnob_${s}`, dev.power ? dev.speed / 5 : 0);
+  const val = document.getElementById(`fanSpdVal_${s}`);
+  if (!val) return;
+  val.textContent = dev.power ? (dev.speed || 'OFF') : 'OFF';
+  val.style.color = dev.power ? '#c084fc' : '#475569';
+  document.getElementById(`fanSubLbl_${s}`).textContent = dev.power ? `${dev.fanMode || 'NORMAL'} • ${dev.swing ? 'SWING' : 'FIXED'}` : 'STANDBY';
+  const pBtn = document.getElementById(`fanPwrBtn_${s}`);
+  pBtn.textContent = dev.power ? '⏻ ON' : '⏻ OFF';
+  pBtn.classList.toggle('off', !dev.power);
+  const rotor = document.getElementById(`fanRotor_${s}`);
+  if (rotor) {
+    rotor.className = 'fan-rotor' + (dev.power && dev.speed > 0 ? ` spd-${Math.min(5, dev.speed)}` : '');
+  }
+  document.querySelectorAll(`#fanBars_${s} .rpm-step`).forEach((b, i) => b.classList.toggle('lit-purple', dev.power && (i + 1) <= dev.speed));
+  document.getElementById(`fanSpdTag_${s}`).textContent = dev.power ? `LV ${dev.speed}` : 'OFF';
+  document.getElementById(`fanSwingBtn_${s}`).classList.toggle('active-purple', dev.power && dev.swing);
+}
+
+// ==================== IR & WI-FI COMMAND ENGINE ====================
+function changeDevBrand(devId, newBrand) {
+  const d = getDevice(devId);
+  d.brand = newBrand;
+  persistDevices();
+  logCmd(`เปลี่ยนยี่ห้อ "${d.name}" เป็น ${newBrand}`);
+}
+
+function fireIrdbButtonObj(devName, btn) {
+  if (!btn) return false;
+  flashLed(false);
+  if (!hasNativeIR()) { logCmd(`[SIM-IRDB] ${devName} • ${btn.name}`); return true; }
+  let res = '';
+  if (btn.type === 'broadlink') res = window.AndroidIR.transmitBroadlinkBase64(btn.data);
+  else if (btn.type === 'parsed') res = window.AndroidIR.transmitFlipperParsed(btn.protocol, btn.address, btn.command);
+  else res = window.AndroidIR.transmitRaw(btn.frequency, btn.data);
+  logCmd(`[IRDB] ${devName} • ${btn.name} -> ${res}`);
+  return true;
+}
+
+function fireDeviceRawBtn(devId, btnIdx) {
+  const dev = getDevice(devId);
+  haptic(740, 14);
+  if (dev && dev.buttons && dev.buttons[btnIdx]) fireIrdbButtonObj(dev.name, dev.buttons[btnIdx]);
+}
+
+// TV Commands (Auto Hybrid: Wi-Fi LG first, IR fallback!)
+let tvVolTimer = null;
+function stepTvVol(devId, delta) {
+  const dev = getDevice(devId);
+  dev.muted = false; dev.vol = Math.max(0, Math.min(100, dev.vol + delta));
+  syncVisibleVisuals();
+  tvCommand(devId, delta > 0 ? 'VOL_UP' : 'VOL_DOWN');
+}
+function debouncedTvVol(devId, dir, vol) {
+  clearTimeout(tvVolTimer);
+  tvVolTimer = setTimeout(() => {
+    if (state.lgConnected && window.AndroidLG) {
+      flashLed(true);
+      window.AndroidLG.sendCommand('ssap://audio/setVolume', JSON.stringify({ volume: vol }));
+      logCmd(`[Wi-Fi LG] Volume -> ${vol}`);
+    } else {
+      tvCommand(devId, dir);
+    }
+  }, 110);
+}
+
+function tvCommand(devId, cmd) {
+  const dev = getDevice(devId);
+  haptic(720, 13);
+  if (cmd === 'POWER') dev.power = !dev.power;
+  if (cmd === 'MUTE') dev.muted = !dev.muted;
+  syncVisibleVisuals();
+
+  // ใช้ Wi-Fi LG อัตโนมัติทุกปุ่มเมื่อเชื่อมต่ออยู่ (ยกเว้นเปิดเครื่องตอนทีวีปิดจะยิง IR ด้วย)
+  if (state.lgConnected && window.AndroidLG && !(cmd === 'POWER' && dev.power)) {
+    flashLed(true);
+    let ok = false;
+    if (cmd === 'POWER') ok = window.AndroidLG.sendCommand('ssap://system/turnOff', '{}');
+    else if (cmd === 'MUTE') ok = window.AndroidLG.sendCommand('ssap://audio/setMute', JSON.stringify({ mute: dev.muted }));
+    else if (cmd === 'VOL_UP') ok = window.AndroidLG.sendCommand('ssap://audio/volumeUp', '{}');
+    else if (cmd === 'VOL_DOWN') ok = window.AndroidLG.sendCommand('ssap://audio/volumeDown', '{}');
+    else if (cmd === 'CH_UP') ok = window.AndroidLG.sendCommand('ssap://tv/channelUp', '{}');
+    else if (cmd === 'CH_DOWN') ok = window.AndroidLG.sendCommand('ssap://tv/channelDown', '{}');
+    else if (cmd === 'YOUTUBE') ok = window.AndroidLG.launchYouTubeSearch('');
+    else if (cmd === 'SOURCE') ok = window.AndroidLG.sendCommand('ssap://system.launcher/launch', JSON.stringify({ id: 'com.webos.app.homeconnect' }));
+    else if (['UP','DOWN','LEFT','RIGHT','BACK','HOME'].includes(cmd)) ok = window.AndroidLG.sendButton(cmd);
+    else if (cmd === 'OK') ok = window.AndroidLG.sendButton('ENTER');
+    if (ok) return logCmd(`[Wi-Fi LG] ${cmd} -> SENT (ไม่ต้องเล็ง)`);
+  }
+
+  // Fallback ไปยิง IR Blaster
+  if (dev.source === 'irdb') {
+    const rx = new RegExp(cmd.replace('_', '.*'), 'i');
+    const b = (dev.buttons || []).find(x => rx.test(x.name));
+    if (b) return fireIrdbButtonObj(dev.name, b);
+  }
+  const bObj = TV_BRANDS[dev.brand] || TV_BRANDS.lg;
+  const code = bObj.keys[cmd];
+  if (!code) return logCmd(`[TV-IR] ไม่มีปุ่ม ${cmd}`);
+  flashLed(false);
+  if (!hasNativeIR()) return logCmd(`[SIM-TV] ${dev.name} • ${cmd}`);
+  let res = '';
+  if (bObj.proto === 'NEC' || bObj.proto === 'SAMSUNG32') res = window.AndroidIR.transmit32Bit(bObj.proto, code);
+  else if (bObj.proto === 'SONY') res = window.AndroidIR.transmitSonySirc(bObj.addr, code, bObj.bits);
+  logCmd(`[TV-IR] ${dev.name} • ${cmd} -> ${res}`);
+}
+
+// AC Commands (Supports both Built-in & Downloaded IRDB AC with Temp Dial!)
+let acTimer = null;
+function debouncedAcFire(devId) { clearTimeout(acTimer); acTimer = setTimeout(() => fireAcIr(devId, 'DIAL'), 150); }
+function stepAcTemp(devId, d) {
+  const dev = getDevice(devId); dev.power = true; dev.temp = Math.max(16, Math.min(30, dev.temp + d));
+  haptic(520 + (30 - dev.temp) * 24, 13); syncVisibleVisuals(); fireAcIr(devId, 'TEMP');
+}
+function toggleAcPower(devId) {
+  const dev = getDevice(devId); dev.power = !dev.power; haptic(600, 16); syncVisibleVisuals(); fireAcIr(devId, 'POWER');
+}
+function setAcMode(devId, m) {
+  const dev = getDevice(devId); dev.power = true; dev.mode = m; haptic(780, 13); syncVisibleVisuals(); fireAcIr(devId, 'MODE');
+}
+function setAcFan(devId, lv) {
+  const dev = getDevice(devId); dev.power = true; dev.fan = lv; haptic(540 + lv * 85, 13); syncVisibleVisuals(); fireAcIr(devId, 'FAN');
+}
+function toggleAcSwing(devId) {
+  const dev = getDevice(devId); dev.power = true; dev.swing = !dev.swing; haptic(700, 13); syncVisibleVisuals(); fireAcIr(devId, 'SWING');
+}
+
+function findIrdbAcButton(dev, trigger) {
+  const btns = dev.buttons || [];
+  if (!btns.length) return null;
+  if (!dev.power) return btns.find(b => /(^off$|power_off|turn_off|off)/i.test(b.name)) || btns.find(b => /power/i.test(b.name));
+  if (trigger === 'SWING') return btns.find(b => /swing/i.test(b.name));
+  // Match exact mode + temp (e.g. Cool_24, 24C, 24)
+  const tStr = String(dev.temp);
+  const modeRx = new RegExp(dev.mode, 'i');
+  return btns.find(b => modeRx.test(b.name) && b.name.includes(tStr))
+    || btns.find(b => b.name.includes(tStr))
+    || btns.find(b => /(^on$|power_on|cool|power)/i.test(b.name));
+}
+
+function fireAcIr(devId, trigger) {
+  const dev = getDevice(devId);
+  persistDevices();
+  if (dev.source === 'smartir_ac' && dev.smartIrCommands) {
+    const cmds = dev.smartIrCommands;
+    let b64 = null;
+    if (!dev.power) {
+      b64 = cmds.off || cmds.OFF || null;
+    } else {
+      const mKeyMap = {
+        COOL: ['cool'],
+        DRY: ['dry', 'cool'],
+        FAN: ['fan_only', 'fan', 'cool'],
+        AUTO: ['auto', 'heat_cool', 'cool']
+      };
+      const modeTry = mKeyMap[dev.mode] || ['cool'];
+      let modeObj = null;
+      for (const mk of modeTry) { if (cmds[mk] && typeof cmds[mk] === 'object') { modeObj = cmds[mk]; break; } }
+      if (!modeObj) {
+        const firstObjKey = Object.keys(cmds).find(k => typeof cmds[k] === 'object' && cmds[k] !== null);
+        if (firstObjKey) modeObj = cmds[firstObjKey];
+      }
+      if (modeObj) {
+        const fKeyMap = [
+          ['auto', 'Auto', 'low', '1'],
+          ['low', 'quiet', 'min', '1', 'auto'],
+          ['mid', 'medium', 'med', '2', 'low'],
+          ['high', 'max', '3', '4', 'mid'],
+          ['turbo', 'max', 'high', '5', '4', '3']
+        ];
+        const fanTry = fKeyMap[dev.fan] || ['auto', 'mid', 'low', 'high'];
+        let fanObj = null;
+        for (const fk of fanTry) {
+          const found = Object.keys(modeObj).find(k => k.toLowerCase() === fk.toLowerCase());
+          if (found && typeof modeObj[found] === 'object') { fanObj = modeObj[found]; break; }
+        }
+        if (!fanObj) {
+          const firstF = Object.keys(modeObj).find(k => typeof modeObj[k] === 'object');
+          if (firstF) fanObj = modeObj[firstF];
+        }
+        if (fanObj) {
+          const tStr = String(dev.temp);
+          if (typeof fanObj[tStr] === 'string') {
+            b64 = fanObj[tStr];
+          } else {
+            // Find nearest temperature key in JSON
+            const nums = Object.keys(fanObj).map(k => ({ k, n: parseFloat(k) })).filter(x => !isNaN(x.n));
+            if (nums.length) {
+              nums.sort((a, b) => Math.abs(a.n - dev.temp) - Math.abs(b.n - dev.temp));
+              b64 = fanObj[nums[0].k];
+            }
+          }
+        }
+      }
+    }
+    if (b64) {
+      flashLed(false);
+      if (!hasNativeIR()) return logCmd(`[SIM-SmartIR-AC] ${dev.name} | ${dev.power ? dev.temp + '°C ' + dev.mode : 'OFF'}`);
+      const res = window.AndroidIR.transmitBroadlinkBase64(b64);
+      return logCmd(`[SmartIR-AC] ${dev.name} (${dev.power ? dev.temp + '°C' : 'OFF'}) -> ${res}`);
+    }
+    return logCmd(`[SmartIR-AC] ไม่พบคำสั่งสำหรับโหมด/อุณหภูมินี้`);
+  }
+  if (dev.source === 'irdb') {
+    const btn = findIrdbAcButton(dev, trigger);
+    if (btn) return fireIrdbButtonObj(dev.name, btn);
+    return logCmd(`[AC] ไม่พบปุ่มตรงกันในไฟล์ ลองกด "เปิดดูปุ่มทั้งหมด" ด้านล่างหน้าปัด`);
+  }
+  flashLed(false);
+  if (!hasNativeIR()) return logCmd(`[SIM-AC] ${dev.name} | ${dev.power ? dev.temp + '°C ' + dev.mode : 'OFF'}`);
+  const res = window.AndroidIR.sendAcState(dev.brand, dev.power, dev.temp, dev.mode, dev.fan, dev.swing);
+  logCmd(`[AC-IR] ${dev.name} -> ${res}`);
+}
+
+// Fan Commands (Supports SmartIR Broadlink + Flipper-IRDB + Built-in, safe Natural button!)
+let fanTimer = null;
+function debouncedFanFire(devId, cmd) { clearTimeout(fanTimer); fanTimer = setTimeout(() => fanAction(devId, cmd, true), 140); }
+function stepFanSpeed(devId, d) {
+  const dev = getDevice(devId); dev.speed = Math.max(0, Math.min(5, dev.speed + d)); dev.power = dev.speed > 0;
+  haptic(520 + dev.speed * 90, 13); syncVisibleVisuals(); fanAction(devId, dev.speed === 0 ? 'POWER' : 'SPEED', true);
+}
+function setFanLevel(devId, lv) {
+  const dev = getDevice(devId); dev.power = true; dev.speed = lv;
+  haptic(520 + lv * 90, 13); syncVisibleVisuals(); fanAction(devId, 'SPEED', true);
+}
+function toggleFanPower(devId) {
+  const dev = getDevice(devId); dev.power = !dev.power; if (dev.power && dev.speed === 0) dev.speed = 2;
+  haptic(600, 16); syncVisibleVisuals(); fanAction(devId, 'POWER', true);
+}
+
+function findIrdbFanButton(dev, cmd) {
+  const btns = dev.buttons || [];
+  if (!btns.length) return null;
+  const rxMap = {
+    POWER: /(power|pwr|on_off|^on$|^off$|stop)/i,
+    SPEED: /(speed|spd|level|fan|wind|plus|up|^1$|^2$|^3$)/i,
+    SWING: /(swing|osc|rotate|turn|hori)/i,
+    MODE: /(natural|rhythm|breeze|mode|sleep|i-?comfort|eco|wind_mode)/i,
+    TIMER: /(timer|time|hour|delay)/i
+  };
+  return btns.find(b => rxMap[cmd] && rxMap[cmd].test(b.name)) || null;
+}
+
+function fanAction(devId, cmd, skipToggle = false) {
+  const dev = getDevice(devId);
+  if (!skipToggle) {
+    haptic(720, 13);
+    if (cmd === 'SWING') dev.swing = !dev.swing;
+    if (cmd === 'MODE') dev.fanMode = dev.fanMode === 'NORMAL' ? 'NATURAL' : (dev.fanMode === 'NATURAL' ? 'SLEEP' : 'NORMAL');
+    syncVisibleVisuals();
+  }
+  if (dev.source === 'irdb') {
+    const btn = findIrdbFanButton(dev, cmd);
+    if (btn) return fireIrdbButtonObj(dev.name, btn);
+    return logCmd(`[FAN] ไฟล์นี้ไม่มีปุ่ม ${cmd === 'MODE' ? 'Natural/Rhythm' : cmd} — แนะนำโหลดจาก "พัดลม SmartIR"`);
+  }
+  const bObj = FAN_BRANDS[dev.brand] || FAN_BRANDS.hatari;
+  flashLed(false);
+  if (!hasNativeIR()) return logCmd(`[SIM-FAN] ${dev.name} • ${cmd}`);
+  logCmd(`[FAN-IR] ${dev.name} • ${cmd} -> ${window.AndroidIR.transmit32Bit(bObj.proto, bObj.keys[cmd])}`);
+}
+
+// ==================== SAVE / EDIT / QUICK ADD MODAL ====================
+let pendingDraft = null, editingId = null;
+
+function openQuickAddBuiltin() {
+  pendingDraft = { id: 'dev_' + Date.now(), source: 'builtin', type: 'ac', brand: 'samsung21', power: true, temp: 24, mode: 'COOL', fan: 2, swing: true, speed: 2, vol: 20, muted: false, fanMode: 'NORMAL' };
+  editingId = null;
+  document.getElementById('saveModalTitle').textContent = '⚡ เพิ่มอุปกรณ์ชุดมาตรฐาน';
+  document.getElementById('devNameInput').value = '';
+  document.getElementById('devRoomInput').value = 'ห้องรับแขก';
+  document.getElementById('builtinBrandField').style.display = 'flex';
+  document.getElementById('quickTypeSelect').value = 'ac';
+  populateQuickBrands();
+  document.getElementById('saveSlotAction').value = 'auto';
+  document.getElementById('saveDeviceModal').classList.add('open');
+}
+
+function populateQuickBrands() {
+  const t = document.getElementById('quickTypeSelect').value;
+  const sel = document.getElementById('quickBrandSelect');
+  if (t === 'ac') sel.innerHTML = Object.entries(AC_BRANDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  else if (t === 'tv') sel.innerHTML = Object.entries(TV_BRANDS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+  else sel.innerHTML = Object.entries(FAN_BRANDS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+}
+
+function openSaveDeviceModal(draft, isEdit) {
+  pendingDraft = draft;
+  editingId = isEdit ? draft.id : null;
+  document.getElementById('saveModalTitle').textContent = isEdit ? '✏️ แก้ไขชื่อ & ห้องอุปกรณ์' : '💾 ตั้งชื่ออุปกรณ์ที่โหลดมา';
+  document.getElementById('devNameInput').value = draft.name || '';
+  document.getElementById('devRoomInput').value = draft.room || 'ห้องรับแขก';
+  document.getElementById('builtinBrandField').style.display = 'none';
+  document.getElementById('saveSlotAction').value = isEdit ? 'none' : 'auto';
+  document.getElementById('saveDeviceModal').classList.add('open');
+}
+
+function openEditDevice(id) {
+  const d = getDevice(id);
+  openSaveDeviceModal({ ...d }, true);
+}
+
+function setRoomInput(r) { document.getElementById('devRoomInput').value = r; }
+
+function confirmSaveDevice() {
+  if (!pendingDraft) return;
+  const name = document.getElementById('devNameInput').value.trim() || pendingDraft.name || 'รีโมทใหม่';
+  const room = document.getElementById('devRoomInput').value.trim() || 'ห้องรับแขก';
+  const slotAct = document.getElementById('saveSlotAction').value;
+
+  if (document.getElementById('builtinBrandField').style.display !== 'none') {
+    pendingDraft.type = document.getElementById('quickTypeSelect').value;
+    pendingDraft.brand = document.getElementById('quickBrandSelect').value;
+  }
+  pendingDraft.name = name;
+  pendingDraft.room = room;
+
+  if (editingId) {
+    const idx = state.devices.findIndex(d => d.id === editingId);
+    if (idx >= 0) state.devices[idx] = { ...state.devices[idx], name, room };
+  } else {
+    state.devices.unshift(pendingDraft);
+  }
+  const savedId = editingId || pendingDraft.id;
+  persistDevices();
+  closeAllModals();
+
+  if (slotAct === 'left') { setSlotDevice('left', savedId); switchMainPage('cockpit'); }
+  else if (slotAct === 'right') { setSlotDevice('right', savedId); switchMainPage('cockpit'); }
+  else if (slotAct === 'auto') {
+    const side = window.innerWidth <= 680 ? 'left' : (pendingDraft.type === 'tv' ? 'left' : 'right');
+    setSlotDevice(side, savedId);
+    switchMainPage('cockpit');
+  } else {
+    if (state.mainPage === 'devices') renderMyDevicesPage();
+    else renderCockpit();
+  }
+  logCmd(`✅ บันทึก "${name}" (${room}) เรียบร้อยแล้ว!`);
+}
+
+// ==================== CLOUD IRDB + SMARTIR DOWNLOADER ====================
+let cloudStack = [], cloudItems = [];
+function openCloudModal() { document.getElementById('cloudModal').classList.add('open'); loadCloudBrands(); }
+function quickFilterCloud(w) { document.getElementById('cloudSearch').value = w; filterCloudList(); }
+
+async function loadCloudBrands() {
+  const cat = document.getElementById('cloudCategory').value;
+  if (cat === 'SmartIR_ACs') { cloudStack = ['SmartIR_ACs']; return fetchSmartIrAcs(); }
+  if (cat === 'SmartIR_Fans') { cloudStack = ['SmartIR_Fans']; return fetchSmartIrFans(); }
+  cloudStack = [cat];
+  await fetchCloudPath(cat);
+}
+
+async function fetchSmartIrAcs() {
+  const listEl = document.getElementById('cloudList'), bcEl = document.getElementById('cloudBreadcrumb');
+  bcEl.textContent = '❄️ SmartIR Climate (แอร์ทุกยี่ห้อทั่วโลก รวม AUX / Daikin / Carrier ฯลฯ)';
+  document.getElementById('cloudBackBtn').style.display = 'none';
+  listEl.innerHTML = `<div class="list-item" style="color:#94a3b8;">⏳ กำลังโหลดฐานข้อมูลแอร์ SmartIR...</div>`;
+  document.getElementById('cloudSearch').value = '';
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/docs/CLIMATE.md');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const md = await res.text();
+    const parsed = [];
+    let currentBrand = 'AC';
+    for (const rawLine of md.split('\n')) {
+      const line = rawLine.trim();
+      const hMatch = line.match(/^#{2,4}\s+(.+)$/);
+      if (hMatch) { currentBrand = hMatch[1].replace(/[#*`]/g, '').trim(); continue; }
+      if (!line.startsWith('|')) continue;
+      const cols = line.split('|').map(c => c.trim()).filter(Boolean);
+      if (cols.length >= 3 && /^\d+$/.test(cols[0]) && /broadlink/i.test(cols[2])) {
+        const code = cols[0];
+        const models = cols[1].replace(/<br\s*\/?>/gi, ', ');
+        parsed.push({
+          type: 'smartir_ac',
+          name: `${currentBrand} — ${models} (#${code})`,
+          download_url: `https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/climate/${code}.json`
+        });
+      }
+    }
+    // Pin popular AUX models at top if not already near top
+    const auxPinned = [
+      { type: 'smartir_ac', name: 'AUX — FREEDOM AUX-09FH / YKR-H (#1961)', download_url: 'https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/climate/1961.json' },
+      { type: 'smartir_ac', name: 'AUX — YKR-H/009E / ASW-H (#2380)', download_url: 'https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/climate/2380.json' }
+    ];
+    cloudItems = [...auxPinned, ...parsed];
+    bcEl.textContent = `❄️ พบแอร์ SmartIR ทั้งหมด ${cloudItems.length} รุ่น (พิมพ์ชื่อยี่ห้อ เช่น AUX, Daikin, Carrier)`;
+    renderCloudList(cloudItems.slice(0, 120));
+  } catch (e) {
+    listEl.innerHTML = `<div class="list-item" style="color:#f87171;">โหลดไม่สำเร็จ (${e.message})</div>`;
+  }
+}
+
+async function fetchSmartIrFans() {
+  const listEl = document.getElementById('cloudList'), bcEl = document.getElementById('cloudBreadcrumb');
+  bcEl.textContent = '🍃 SmartIR Fans (Mitsubishi / Hatari ครบปุ่ม Natural)';
+  document.getElementById('cloudBackBtn').style.display = 'none';
+  listEl.innerHTML = `<div class="list-item" style="color:#94a3b8;">⏳ กำลังโหลดคลังพัดลม SmartIR...</div>`;
+  document.getElementById('cloudSearch').value = '';
+  try {
+    const res = await fetch('https://api.github.com/repos/smartHomeHub/SmartIR/contents/codes/fan');
+    const files = res.ok ? (await res.json()).filter(it => it.name.endsWith('.json')) : [];
+    const curated = [
+      { type: 'smartir', name: 'Mitsubishi Electric Fan (SmartIR #1060 — มีปุ่ม Natural/Rhythm)', download_url: 'https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/fan/1060.json' },
+      { type: 'smartir', name: 'Mitsubishi Fan (SmartIR #1061)', download_url: 'https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/fan/1061.json' },
+      { type: 'smartir', name: 'Hatari Fan (SmartIR #1040 — มี Natural/Swing/Timer)', download_url: 'https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/fan/1040.json' },
+      { type: 'smartir', name: 'Hatari Fan (SmartIR #1041)', download_url: 'https://raw.githubusercontent.com/smartHomeHub/SmartIR/master/codes/fan/1041.json' }
+    ];
+    cloudItems = [...curated, ...files.map(f => ({ type: 'smartir', name: `SmartIR Fan #${f.name.replace('.json','')}`, download_url: f.download_url }))];
+    renderCloudList(cloudItems);
+  } catch (e) {
+    listEl.innerHTML = `<div class="list-item" style="color:#f87171;">โหลดไม่สำเร็จ (${e.message})</div>`;
+  }
+}
+
+async function fetchCloudPath(path) {
+  const listEl = document.getElementById('cloudList'), bcEl = document.getElementById('cloudBreadcrumb');
+  bcEl.textContent = `📂 Flipper-IRDB / ${path}`;
+  document.getElementById('cloudBackBtn').style.display = cloudStack.length > 1 ? 'flex' : 'none';
+  listEl.innerHTML = `<div class="list-item" style="color:#94a3b8;">⏳ กำลังโหลดรายการจาก GitHub...</div>`;
+  document.getElementById('cloudSearch').value = '';
+  try {
+    const res = await fetch(`https://api.github.com/repos/Lucaslhm/Flipper-IRDB/contents/${encodeURIComponent(path).replace(/%2F/g, '/')}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    cloudItems = (await res.json()).filter(it => it.type === 'dir' || it.name.endsWith('.ir'));
+    renderCloudList(cloudItems);
+  } catch (e) {
+    listEl.innerHTML = `<div class="list-item" style="color:#f87171;">โหลดไม่สำเร็จ (${e.message})</div>`;
+  }
+}
+
+function renderCloudList(items) {
+  const listEl = document.getElementById('cloudList');
+  if (!items.length) { listEl.innerHTML = `<div class="list-item" style="color:#94a3b8;">ไม่พบรายการ</div>`; return; }
+  listEl.innerHTML = items.slice(0, 150).map(it => {
+    let act = '', icon = '📡', badge = 'โหลดใช้ ⬇';
+    if (it.type === 'dir') { act = `cloudOpenDir('${escapeJs(it.path)}')`; icon = '📁'; badge = 'เปิด ▶'; }
+    else if (it.type === 'smartir_ac') { act = `downloadSmartIrAc('${escapeJs(it.name)}','${escapeJs(it.download_url)}')`; icon = '❄️'; badge = 'โหลดแอร์ ⬇'; }
+    else if (it.type === 'smartir') { act = `downloadSmartIrFan('${escapeJs(it.name)}','${escapeJs(it.download_url)}')`; icon = '🍃'; badge = 'โหลด ⬇'; }
+    else { act = `downloadFlipperIr('${escapeJs(it.name)}','${escapeJs(it.download_url)}')`; }
+    return `<div class="list-item" onclick="${act}"><span>${icon} ${escapeHtml(it.name.replace(/\.ir$/, ''))}</span><span style="font-size:11px; color:#38bdf8; font-weight:700; white-space:nowrap;">${badge}</span></div>`;
+  }).join('');
+}
+
+async function downloadSmartIrAc(label, url) {
+  document.getElementById('cloudBreadcrumb').textContent = `⬇️ กำลังโหลดข้อมูลแอร์ ${label}...`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (!json.commands) throw new Error('ไม่พบชุดคำสั่งในไฟล์นี้');
+    const mfr = json.manufacturer || label.split('—')[0].trim();
+    const model = Array.isArray(json.supportedModels) && json.supportedModels[0] ? json.supportedModels[0] : '';
+    const cleanName = `แอร์ ${mfr}${model ? ' ' + model : ''}`.trim();
+    closeAllModals();
+    openSaveDeviceModal({
+      id: 'dev_' + Date.now(), name: cleanName, room: 'ห้องรับแขก', type: 'ac',
+      source: 'smartir_ac', brand: mfr, smartIrCommands: json.commands,
+      power: true, temp: 24, mode: 'COOL', fan: 2, swing: true
+    }, false);
+  } catch (e) {
+    document.getElementById('cloudBreadcrumb').textContent = `❌ ผิดพลาด: ${e.message}`;
+  }
+}
+
+function filterCloudList() {
+  const q = document.getElementById('cloudSearch').value.trim().toLowerCase();
+  renderCloudList(cloudItems.filter(it => it.name.toLowerCase().includes(q)));
+}
+function cloudOpenDir(path) { cloudStack.push(path); fetchCloudPath(path); }
+function cloudGoBack() { if (cloudStack.length > 1) { cloudStack.pop(); fetchCloudPath(cloudStack[cloudStack.length - 1]); } }
+
+async function downloadSmartIrFan(label, url) {
+  document.getElementById('cloudBreadcrumb').textContent = `⬇️ กำลังโหลด ${label}...`;
+  try {
+    const json = await (await fetch(url)).json();
+    const buttons = [];
+    const collect = (prefix, obj) => {
+      if (!obj) return;
+      if (typeof obj === 'string') buttons.push({ name: prefix, type: 'broadlink', data: obj });
+      else if (typeof obj === 'object') for (const [k, v] of Object.entries(obj)) collect(prefix ? `${prefix}_${k}` : k, v);
+    };
+    collect('', json.commands || {});
+    if (!buttons.length) throw new Error('ไม่พบปุ่มในไฟล์นี้');
+    const cleanName = `${json.manufacturer || 'Fan'} ${Array.isArray(json.supportedModels) ? json.supportedModels[0] : ''}`.trim() || label;
+    closeAllModals();
+    openSaveDeviceModal({
+      id: 'dev_' + Date.now(), name: cleanName, room: 'ห้องรับแขก', type: 'fan',
+      source: 'irdb', brand: cleanName, buttons, power: true, speed: 2, swing: true, fanMode: 'NORMAL'
+    }, false);
+  } catch (e) {
+    document.getElementById('cloudBreadcrumb').textContent = `❌ ผิดพลาด: ${e.message}`;
+  }
+}
+
+async function downloadFlipperIr(filename, url) {
+  document.getElementById('cloudBreadcrumb').textContent = `⬇️ กำลังโหลด ${filename}...`;
+  try {
+    const text = await (await fetch(url)).text();
+    const buttons = parseFlipperIrFile(text);
+    if (!buttons.length) throw new Error('ไม่พบปุ่มในไฟล์');
+    const cat = document.getElementById('cloudCategory').value;
+    const type = cat === 'ACs' ? 'ac' : (cat === 'Fans' ? 'fan' : (cat === 'TVs' ? 'tv' : 'pad'));
+    const cleanName = filename.replace(/\.ir$/i, '').replace(/_/g, ' ');
+    closeAllModals();
+    openSaveDeviceModal({
+      id: 'dev_' + Date.now(), name: cleanName, room: 'ห้องรับแขก', type,
+      source: 'irdb', brand: cleanName, buttons, power: true, temp: 24, mode: 'COOL',
+      fan: 2, swing: true, speed: 2, vol: 20, muted: false, fanMode: 'NORMAL'
+    }, false);
+  } catch (e) {
+    document.getElementById('cloudBreadcrumb').textContent = `❌ ผิดพลาด: ${e.message}`;
+  }
+}
+
+function parseFlipperIrFile(content) {
+  const blocks = content.split(/^#/m), buttons = [];
+  for (const blk of blocks) {
+    const nm = blk.match(/^name:\s*(.+)$/m), tm = blk.match(/^type:\s*(.+)$/m);
+    if (!nm || !tm) continue;
+    const name = nm[1].trim(), type = tm[1].trim().toLowerCase();
+    if (type === 'parsed') {
+      const p = blk.match(/^protocol:\s*(.+)$/m), a = blk.match(/^address:\s*(.+)$/m), c = blk.match(/^command:\s*(.+)$/m);
+      if (p && a && c) buttons.push({ name, type: 'parsed', protocol: p[1].trim(), address: a[1].trim(), command: c[1].trim() });
+    } else if (type === 'raw') {
+      const f = blk.match(/^frequency:\s*(\d+)/m), d = blk.match(/^data:\s*(.+)$/m);
+      if (f && d) buttons.push({ name, type: 'raw', frequency: parseInt(f[1], 10), data: d[1].trim() });
+    }
+  }
+  return buttons;
+}
+
+// ==================== AUTO-SCAN BRAND FINDER ====================
+let scanList = [], scanIdx = 0, autoScanTimer = null;
+function openScannerModal() { document.getElementById('scannerModal').classList.add('open'); resetScanner(); }
+function resetScanner() {
+  stopAutoScan();
+  const t = document.getElementById('scanType').value;
+  if (t === 'tv') scanList = Object.entries(TV_BRANDS).map(([k, v]) => ({ key: k, name: v.name }));
+  else if (t === 'ac') scanList = Object.entries(AC_BRANDS).map(([k, v]) => ({ key: k, name: v }));
+  else scanList = Object.entries(FAN_BRANDS).map(([k, v]) => ({ key: k, name: v.name }));
+  scanIdx = 0; updateScannerUI();
+}
+function updateScannerUI() {
+  if (!scanList.length) return;
+  document.getElementById('scanBrandLabel').textContent = scanList[scanIdx].name;
+  document.getElementById('scanProgress').textContent = `ชุดที่ ${scanIdx + 1} / ${scanList.length}`;
+}
+function scannerStep(d) { scanIdx = (scanIdx + d + scanList.length) % scanList.length; updateScannerUI(); scannerFireCurrent(); }
+function scannerFireCurrent() {
+  const t = document.getElementById('scanType').value, item = scanList[scanIdx];
+  if (!item) return;
+  haptic(740, 14); flashLed(false);
+  if (!hasNativeIR()) return logCmd(`[SIM-SCAN] ${item.name}`);
+  if (t === 'tv') {
+    const b = TV_BRANDS[item.key];
+    const res = b.proto === 'SONY' ? window.AndroidIR.transmitSonySirc(b.addr, b.keys.POWER, b.bits) : window.AndroidIR.transmit32Bit(b.proto, b.keys.POWER);
+    logCmd(`[SCAN-TV] ${item.name} -> ${res}`);
+  } else if (t === 'ac') {
+    logCmd(`[SCAN-AC] ${item.name} -> ${window.AndroidIR.sendAcState(item.key, true, 24, 'COOL', 2, true)}`);
+  } else {
+    const b = FAN_BRANDS[item.key];
+    logCmd(`[SCAN-FAN] ${item.name} -> ${window.AndroidIR.transmit32Bit(b.proto, b.keys.POWER)}`);
+  }
+}
+function toggleAutoScan() {
+  if (autoScanTimer) stopAutoScan();
+  else {
+    document.getElementById('autoScanBtn').textContent = '⏹ หยุดสแกน';
+    scannerFireCurrent();
+    autoScanTimer = setInterval(() => scannerStep(1), 1300);
+  }
+}
+function stopAutoScan() {
+  if (autoScanTimer) clearInterval(autoScanTimer);
+  autoScanTimer = null;
+  const b = document.getElementById('autoScanBtn');
+  if (b) b.textContent = '▶ ยิงอัตโนมัติ (ทุก 1.3 วิ)';
+}
+function applyScannedBrand() {
+  stopAutoScan();
+  const t = document.getElementById('scanType').value, item = scanList[scanIdx];
+  if (!item) return;
+  closeAllModals();
+  openSaveDeviceModal({
+    id: 'dev_' + Date.now(), name: item.name, room: 'ห้องรับแขก', type: t,
+    source: 'builtin', brand: item.key, power: true, temp: 24, mode: 'COOL',
+    fan: 2, swing: true, speed: 2, vol: 20, muted: false, fanMode: 'NORMAL'
+  }, false);
+}
+
+// ==================== LG WI-FI & KEYBOARD ====================
+function openLgKeyboardModal() {
+  document.getElementById('lgIpInput').value = state.lgIp;
+  document.getElementById('lgPortSelect').value = String(state.lgUseSsl);
+  document.getElementById('wifiSetupBox').style.display = state.lgConnected ? 'none' : 'flex';
+  renderQuickSearches();
+  updateLgStatusUi();
+  document.getElementById('lgKeyboardModal').classList.add('open');
+}
+function toggleWifiSetupBox() {
+  const b = document.getElementById('wifiSetupBox');
+  b.style.display = b.style.display === 'none' ? 'flex' : 'none';
+}
+function updateLgStatusUi() {
+  const el = document.getElementById('lgStatusBadge');
+  if (!el) return;
+  el.textContent = state.lgConnected ? `📡 เชื่อมต่อ LG แล้ว (${state.lgIp})` : '📡 ยังไม่เชื่อมต่อ Wi-Fi LG';
+  el.style.color = state.lgConnected ? '#4ade80' : '#fbbf24';
+  document.getElementById('irLed').classList.toggle('wifi', state.lgConnected);
+}
+function discoverLgTvs() {
+  if (!window.AndroidLG) return logCmd('⚠️ ต้องรันในแอป APK เพื่อสแกนหาทีวี');
+  document.getElementById('discoveredTvList').innerHTML = `<span style="font-size:11.5px; color:#94a3b8;">⏳ กำลังค้นหาทีวี LG ในวง Wi-Fi...</span>`;
+  window.AndroidLG.discoverTvs();
+}
+window.onLgTvDiscovered = function(jsonStr) {
+  try {
+    const list = JSON.parse(jsonStr);
+    const box = document.getElementById('discoveredTvList');
+    if (!list.length) { box.innerHTML = `<span style="font-size:11.5px; color:#f87171;">ไม่พบทีวี LG อัตโนมัติ ลองกรอก IP เองครับ</span>`; return; }
+    box.innerHTML = list.map(tv => `<button class="quick-chip" onclick="pickLgIp('${escapeJs(tv.ip)}')">📺 ${escapeHtml(tv.name)}</button>`).join('');
+  } catch (_) {}
+};
+function pickLgIp(ip) {
+  document.getElementById('lgIpInput').value = ip;
+  connectLgWifi();
+}
+function connectLgWifi() {
+  state.lgIp = document.getElementById('lgIpInput').value.trim();
+  state.lgUseSsl = document.getElementById('lgPortSelect').value === 'true';
+  localStorage.setItem('cir_v23_lg_ip', state.lgIp);
+  localStorage.setItem('cir_v23_lg_ssl', String(state.lgUseSsl));
+  if (!window.AndroidLG) return logCmd('⚠️ ต้องรันในแอป APK เพื่อเชื่อม Wi-Fi LG');
+  window.AndroidLG.connect(state.lgIp, state.lgUseSsl, state.lgKey);
+}
+window.onLgWifiStatus = function(connected, status, key) {
+  state.lgConnected = !!connected;
+  if (key) { state.lgKey = key; localStorage.setItem('cir_v23_lg_key', key); }
+  updateLgStatusUi();
+  if (connected) document.getElementById('wifiSetupBox').style.display = 'none';
+  if (state.mainPage === 'cockpit') renderCockpit();
+  logCmd(`[LG Wi-Fi] ${status}`);
+};
+
+function lgSendText(hitEnter) {
+  const txt = document.getElementById('lgTextInput').value.trim();
+  if (!txt) return;
+  haptic(760, 14);
+  if (!window.AndroidLG || !state.lgConnected) {
+    document.getElementById('wifiSetupBox').style.display = 'flex';
+    return logCmd('⚠️ กรุณากดเชื่อมต่อ Wi-Fi ทีวี LG ด้านบนก่อน');
+  }
+  flashLed(true);
+  window.AndroidLG.clearAndInsertText(txt, !!hitEnter);
+  saveQuickSearch(txt);
+  logCmd(`[LG KBD] ล้างช่องเดิม & ส่ง "${txt}" สำเร็จ!`);
+}
+function lgLaunchYoutubeWithQuery() {
+  const txt = document.getElementById('lgTextInput').value.trim();
+  haptic(820, 16);
+  if (!window.AndroidLG || !state.lgConnected) {
+    document.getElementById('wifiSetupBox').style.display = 'flex';
+    return logCmd('⚠️ กรุณาเชื่อมต่อ Wi-Fi ทีวี LG ก่อน');
+  }
+  flashLed(true);
+  window.AndroidLG.launchYouTubeSearch(txt);
+  if (txt) saveQuickSearch(txt);
+  logCmd(`[LG YouTube] ปิดหน้าเก่า & ค้นหา "${txt || 'หน้าแรก'}" แล้ว!`);
+}
+function lgDeleteChars(n) { if (window.AndroidLG && state.lgConnected) window.AndroidLG.deleteChars(n); }
+function lgClearBox() {
+  document.getElementById('lgTextInput').value = '';
+  if (window.AndroidLG && state.lgConnected) window.AndroidLG.deleteChars(50);
+  logCmd('[LG KBD] ล้างข้อความในช่องแล้ว');
+}
+function lgNavBtn(btn) { haptic(700, 10); if (window.AndroidLG && state.lgConnected) window.AndroidLG.sendButton(btn); }
+function saveQuickSearch(txt) {
+  if (!state.quickSearches.includes(txt) && txt.length <= 28) {
+    state.quickSearches.unshift(txt);
+    state.quickSearches = state.quickSearches.slice(0, 8);
+    localStorage.setItem('cir_v23_searches', JSON.stringify(state.quickSearches));
+    renderQuickSearches();
+  }
+}
+function renderQuickSearches() {
+  document.getElementById('quickSearchChips').innerHTML = state.quickSearches.map(q =>
+    `<button class="quick-chip" onclick="useQuickSearch('${escapeJs(q)}')">🔍 ${escapeHtml(q)}</button>`
+  ).join('');
+}
+function useQuickSearch(q) {
+  document.getElementById('lgTextInput').value = q;
+  lgLaunchYoutubeWithQuery();
+}
+
+// ==================== SETTINGS ====================
+function openSettingsModal() {
+  document.getElementById('themeSelect').value = state.theme;
+  document.getElementById('soundChk').checked = state.sound;
+  document.getElementById('settingsModal').classList.add('open');
+}
+function saveSettings() {
+  state.theme = document.getElementById('themeSelect').value;
+  state.sound = document.getElementById('soundChk').checked;
+  localStorage.setItem('cir_v23_theme', state.theme);
+  localStorage.setItem('cir_v23_sound', String(state.sound));
+  applyTheme();
+  closeAllModals();
+  logCmd('✅ บันทึกธีมและการตั้งค่าแล้ว');
+}
+function testCustomRaw() {
+  const txt = document.getElementById('rawTestInput').value.trim();
+  if (!txt) return;
+  flashLed(false);
+  if (!hasNativeIR()) return logCmd('[SIM] ต้องรันใน APK เพื่อยิง Raw/Pronto');
+  const res = txt.startsWith('0000') ? window.AndroidIR.transmitProntoHex(txt) : window.AndroidIR.transmitRaw(38000, txt);
+  logCmd(`[RAW] ${res}`);
+}
+
+function closeAllModals() {
+  stopAutoScan();
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+}
+window.handleAndroidBack = function() {
+  if (document.querySelector('.modal-backdrop.open')) { closeAllModals(); return true; }
+  if (state.mainPage === 'devices') { switchMainPage('cockpit'); return true; }
+  return false;
+};
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function escapeJs(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+// ==================== BOOT ====================
+applyTheme();
+document.getElementById('devCountBadge').textContent = state.devices.length;
+renderCockpit();
+if (hasNativeIR()) {
+  logCmd(`[HARDWARE READY] พบหัว IR Blaster (${window.AndroidIR.getFrequencies()}) พร้อมใช้งาน!`);
+} else {
+  document.getElementById('irLed').classList.add('offline');
+  logCmd('[PREVIEW] คอมไพล์เป็น APK เพื่อยิงหัว IR จริงบน HONOR Magic V3');
+}
+if (state.lgIp && window.AndroidLG) {
+  setTimeout(() => window.AndroidLG.connect(state.lgIp, state.lgUseSsl, state.lgKey), 600);
+}
+</script>
+</body>
+</html>
